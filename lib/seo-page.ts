@@ -111,3 +111,47 @@ export function cleanSlug(v: unknown): string | null {
   const s = typeof v === "string" ? v.replace(/^\/+|\/+$/g, "") : "";
   return /^[a-z0-9][a-z0-9-]{0,120}$/.test(s) ? s : null;
 }
+
+export type BodySection = { heading: string; items: BodyItem[] };
+
+/**
+ * The body as blocks for the page design (TTR-3307): the opening answer (everything before the first "## " heading), then one
+ * block per "## " heading with what follows it. The words are not changed; only where they sit on the page.
+ */
+export function sectionize(items: BodyItem[]): { lead: BodyItem[]; sections: BodySection[] } {
+  const lead: BodyItem[] = [];
+  const sections: BodySection[] = [];
+  for (const i of items) {
+    if (i.kind === "text" && i.text.startsWith("## ")) sections.push({ heading: i.text.slice(3).trim(), items: [] });
+    else if (sections.length) sections[sections.length - 1].items.push(i);
+    else lead.push(i);
+  }
+  return { lead, sections };
+}
+
+/** Site paths the text links to ([words](/path/)), in order, without repeats. */
+export function linkedSitePaths(items: BodyItem[]): string[] {
+  const out: string[] = [];
+  for (const i of items) {
+    if (i.kind !== "text") continue;
+    for (const m of i.text.matchAll(/\]\((\/[^)\s#?]*)/g)) {
+      const p = m[1].endsWith("/") ? m[1] : `${m[1]}/`;
+      if (!out.includes(p)) out.push(p);
+    }
+  }
+  return out;
+}
+
+/**
+ * Whether a site page belongs with this page by name: its title (without "Dentistry", "hub" or a bracketed part) is in the
+ * heading, or its last word is (so "Composite Fillings" finds "Dental Fillings", "Dental Implants" finds the implant pages).
+ */
+export function namedIn(heading: string, title: string): boolean {
+  const norm = (s: string) => ` ${s.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const h = norm(heading);
+  const key = norm(title).replace(/ (dentistry|hub) $/, " ").trim();
+  if (!key) return false;
+  if (h.includes(` ${key} `)) return true;
+  const last = key.split(" ").pop() ?? "";
+  return last.length >= 6 && h.includes(` ${last} `);
+}
