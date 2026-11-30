@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAreaPages, getAreasHub, getCategories, getHome, getSeoPages, getServices, getSiteSettings } from "@/lib/content";
+import { getAreaPages, getAreasHub, getCategories, getSeoPages, getServices, getSiteSettings } from "@/lib/content";
 import type { AreaPage, SeoPage, Service, ServiceCategory } from "@/lib/types";
 import { linkedSitePaths, namedIn, sectionize, splitFaq } from "@/lib/seo-page";
 import { pageMetadata } from "@/lib/seo";
@@ -8,9 +8,10 @@ import { breadcrumbSchema, faqPageSchema, seoPageSchema } from "@/lib/schema";
 import { images } from "@/lib/data/images";
 import { AUTHORS, DEFAULT_AUTHOR } from "@/lib/data/blog";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { AreaFaq, AreaHero, Byline, CtaBand, FinalCta, StickyMobileBar, TrustStrip } from "@/components/areas/AreaBlocks";
-import { Lead, RelatedPages, Sections, type RelatedLink } from "@/components/areas/SeoPageBlocks";
-import { HomeTechnology } from "@/components/sections/HomeSections";
+import { AreaHero, Byline, FinalCta, StickyMobileBar, TrustStrip } from "@/components/areas/AreaBlocks";
+import { COLUMN, Lead, RelatedPages, Sections, type RelatedLink } from "@/components/areas/SeoPageBlocks";
+import { Accordion } from "@/components/ui/Accordion";
+import { RichText } from "@/components/ui/RichText";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -58,14 +59,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? pageMetadata(page.seo, `/${page.slug}/`, page.image ?? HERO) : { robots: { index: false } };
 }
 
-/** Office photos beside the text blocks (lib/data/images.ts), in this order. */
-const PHOTOS = [images.treatmentRoomSmileWide, images.teamTreatingPatientWide, images.imagingArea, images.frontDeskSignWide, images.treatmentChair, images.lobbyRoundTableWide];
-
-const heroOf = (p: { sections: { _type: string }[] }) => {
-  const h = p.sections[0];
-  return h?._type === "hero" ? (h as unknown as { image?: RelatedLink["image"] }).image : undefined;
-};
-
 /** The service pages this page belongs with: the ones its text links to first, then the ones its heading names. At most three. */
 function relatedServices(h1: string, links: string[], categories: ServiceCategory[], services: Service[]): RelatedLink[] {
   const all = [
@@ -77,7 +70,7 @@ function relatedServices(h1: string, links: string[], categories: ServiceCategor
   const out: RelatedLink[] = [];
   for (const x of [...linked, ...named]) {
     if (out.length >= 3 || out.some((o) => o.href === x.href)) continue;
-    out.push({ title: x.page.title.replace(/\s+Dentistry$/, ""), href: x.href, text: x.page.seo.description, image: heroOf(x.page) });
+    out.push({ title: x.page.title.replace(/\s+Dentistry$/, ""), href: x.href, text: x.page.seo.description });
   }
   return out;
 }
@@ -87,17 +80,19 @@ function relatedAreas(h1: string, links: string[], areas: AreaPage[]): RelatedLi
   return areas
     .filter((a) => a.approved && (links.includes(`/areas-we-serve/${a.slug}/`) || a.name.split("&").some((part) => namedIn(h1, part.trim()))))
     .slice(0, 3)
-    .map((a) => ({ title: a.name, href: `/areas-we-serve/${a.slug}/`, text: a.seo.description, image: a.heroImage }));
+    .map((a) => ({ title: a.name, href: `/areas-we-serve/${a.slug}/`, text: a.seo.description }));
 }
 
 /*
- * Top to bottom (TTR-3307, Kia: "very plain ... have the video play on the top"): the hero with the site's video over the photo
- * and the H1 and both buttons, the byline, the trust strip, the opening answer in its own card, one block per section (office
- * photos beside every other one), the call band halfway, the practice's technology, related services and areas, the questions,
- * anything after them, and the closing form. Phones and reduced motion get the photo only (components/sections/HeroVideo.tsx).
+ * Top to bottom (TTR-3307; Kia, Nov 30: "remove the images on the page ... None of them is good. Just keep the homepage banner
+ * video on the top"): the homepage banner itself, its video under the H1 and both buttons (the homepage's own still underneath;
+ * phones and reduced motion get that still only, components/sections/HeroVideo.tsx), the byline and trust strip, then one centred
+ * column: the opening answer in a light card, the sections with thin dividers, related services and areas as text cards, the
+ * questions, anything after them; then the one booking block (buttons, hours and form) and the sticky bar on phones.
+ * No photos in the body, even ones the page carries.
  */
 export default async function SeoPageRoute({ params }: Props) {
-  const [page, hub, s, home, categories, services, areas] = await Promise.all([load(params), getAreasHub(), getSiteSettings(), getHome(), getCategories(), getServices(), getAreaPages()]);
+  const [page, hub, s, categories, services, areas] = await Promise.all([load(params), getAreasHub(), getSiteSettings(), getCategories(), getServices(), getAreaPages()]);
   if (!page) notFound();
   const path = `/${page.slug}/`;
   const track = `page-${page.slug}`;
@@ -106,7 +101,6 @@ export default async function SeoPageRoute({ params }: Props) {
   const author = AUTHORS[DEFAULT_AUTHOR];
   const { lead, sections } = sectionize(before);
   const rest = sectionize(after);
-  const half = Math.ceil(sections.length / 2);
   const links = linkedSitePaths(page.body);
   const relServices = relatedServices(h1, links, categories, services);
   const relAreas = relatedAreas(h1, links, areas);
@@ -115,20 +109,29 @@ export default async function SeoPageRoute({ params }: Props) {
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: h1, path }])} />
       <JsonLd data={seoPageSchema(page)} />
       {faq ? <JsonLd data={faqPageSchema(faq.items)} /> : null}
-      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={page.image ?? HERO} video />
+      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={images.heroPoster} video />
       <Byline names={[author.name]} url={author.url} />
       <TrustStrip items={s.trustStrip} />
-      <Lead items={lead} />
-      <Sections sections={sections.slice(0, half)} photos={PHOTOS} />
-      {sections.length > 1 ? <CtaBand s={s} page={track} /> : null}
-      <Sections sections={sections.slice(half)} photos={PHOTOS.slice(2)} startTone={half} />
-      {sections.length <= 1 ? <CtaBand s={s} page={track} /> : null}
-      {home.technology.items.length ? <HomeTechnology technology={home.technology} /> : null}
-      <RelatedPages heading="Related services" pages={relServices} tone="bg-paper" />
-      <RelatedPages heading="Areas We Serve" pages={relAreas} />
-      {faq ? <AreaFaq faqs={faq.items} heading={faq.heading} /> : null}
-      <Lead items={rest.lead} />
-      <Sections sections={rest.sections} photos={[]} />
+      <article className="bg-white py-12 md:py-16">
+        <div className={COLUMN}>
+          <Lead items={lead} />
+          <Sections sections={sections} />
+          <RelatedPages heading="Related services" pages={relServices} />
+          <RelatedPages heading="Areas We Serve" pages={relAreas} />
+          {faq ? (
+            <section className="mt-12 border-t border-line pt-10 md:mt-14 md:pt-12">
+              <h2 className="h2 text-black">{faq.heading}</h2>
+              <div className="mt-6">
+                <Accordion items={faq.items.map((f) => ({ title: f.question, content: <RichText paras={f.answer} /> }))} />
+              </div>
+            </section>
+          ) : null}
+          {rest.lead.some((i) => i.kind === "text") ? (
+            <RichText paras={rest.lead.flatMap((i) => (i.kind === "text" ? [i.text] : []))} className="mt-12 border-t border-line pt-10 text-[17px] leading-[1.75]" />
+          ) : null}
+          <Sections sections={rest.sections} />
+        </div>
+      </article>
       <FinalCta s={s} page={track} heading={hub.ctaHeading} />
       <StickyMobileBar s={s} page={track} />
     </>
