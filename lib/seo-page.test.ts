@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { bodyItems, cleanSlug, sitePath, splitFaq, type BodyItem } from "./seo-page.ts";
+import { bodyItems, cleanSlug, linkedSitePaths, namedIn, sectionize, sitePath, splitFaq, type BodyItem } from "./seo-page.ts";
 
 const SITE = "https://beverlyhillstopdentist.com";
 let k = 0;
@@ -66,5 +66,23 @@ describe("cleanSlug", () => {
   it("accepts one lowercase segment", () => assert.equal(cleanSlug("/dentist-near-malibu/"), "dentist-near-malibu"));
   it("rejects anything else", () => {
     for (const v of ["", "a/b", "Dentist", "../x", null, 3]) assert.equal(cleanSlug(v), null);
+  });
+});
+
+describe("page blocks (TTR-3307)", () => {
+  const t = (text: string) => ({ kind: "text" as const, text });
+  it("splits the opening answer from the sections", () => {
+    const { lead, sections } = sectionize([t("Answer."), t("## One"), t("A [link](/services/x/y/)."), t("## Two"), t("B")]);
+    assert.deepEqual(lead, [t("Answer.")]);
+    assert.deepEqual(sections.map((s) => s.heading), ["One", "Two"]);
+    assert.equal(sections[0].items.length, 1);
+  });
+  it("finds the site links", () => assert.deepEqual(linkedSitePaths([t("[a](/services/x/y/) [b](https://x.com/) [c](/areas-we-serve/culver-city)")]), ["/services/x/y/", "/areas-we-serve/culver-city/"]));
+  it("matches pages by name", () => {
+    assert.ok(namedIn("Composite Fillings Culver City, CA", "Dental Fillings"));
+    assert.ok(namedIn("Dental Implants Near Me", "Dental Implants Dentistry"));
+    assert.ok(namedIn("Dental Implants in West LA: A Guide", "West LA"));
+    assert.ok(!namedIn("Dental Implants Near Culver City", "Century City"));
+    assert.ok(!namedIn("Dentist Near Malibu", "Dental Bridges"));
   });
 });

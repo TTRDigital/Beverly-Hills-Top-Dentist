@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getAreasHub, getSeoPages, getSiteSettings } from "@/lib/content";
-import type { SeoPage } from "@/lib/types";
-import type { BodyItem } from "@/lib/seo-page";
-import { splitFaq } from "@/lib/seo-page";
+import { getAreaPages, getAreasHub, getCategories, getHome, getSeoPages, getServices, getSiteSettings } from "@/lib/content";
+import type { AreaPage, SeoPage, Service, ServiceCategory } from "@/lib/types";
+import { linkedSitePaths, namedIn, sectionize, splitFaq } from "@/lib/seo-page";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, faqPageSchema, seoPageSchema } from "@/lib/schema";
 import { images } from "@/lib/data/images";
 import { AUTHORS, DEFAULT_AUTHOR } from "@/lib/data/blog";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { RichText } from "@/components/ui/RichText";
 import { AreaFaq, AreaHero, Byline, CtaBand, FinalCta, StickyMobileBar, TrustStrip } from "@/components/areas/AreaBlocks";
+import { Lead, RelatedPages, Sections, type RelatedLink } from "@/components/areas/SeoPageBlocks";
+import { HomeTechnology } from "@/components/sections/HomeSections";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -59,53 +58,77 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? pageMetadata(page.seo, `/${page.slug}/`, page.image ?? HERO) : { robots: { index: false } };
 }
 
-/** The text with its photos, in order. */
-function Body({ items }: { items: BodyItem[] }) {
-  if (!items.length) return null;
-  const runs: ({ kind: "text"; paras: string[] } | Extract<BodyItem, { kind: "image" }>)[] = [];
-  for (const i of items) {
-    const last = runs[runs.length - 1];
-    if (i.kind === "image") runs.push(i);
-    else if (last?.kind === "text") last.paras.push(i.text);
-    else runs.push({ kind: "text", paras: [i.text] });
+/** Office photos beside the text blocks (lib/data/images.ts), in this order. */
+const PHOTOS = [images.treatmentRoomSmileWide, images.teamTreatingPatientWide, images.imagingArea, images.frontDeskSignWide, images.treatmentChair, images.lobbyRoundTableWide];
+
+const heroOf = (p: { sections: { _type: string }[] }) => {
+  const h = p.sections[0];
+  return h?._type === "hero" ? (h as unknown as { image?: RelatedLink["image"] }).image : undefined;
+};
+
+/** The service pages this page belongs with: the ones its text links to first, then the ones its heading names. At most three. */
+function relatedServices(h1: string, links: string[], categories: ServiceCategory[], services: Service[]): RelatedLink[] {
+  const all = [
+    ...services.map((s) => ({ href: `/services/${s.category}/${s.slug}/`, page: s })),
+    ...categories.map((c) => ({ href: `/services/${c.slug}/`, page: c })),
+  ].filter((x) => !/\bhub\b/i.test(x.page.title));
+  const linked = links.map((l) => all.find((x) => x.href === l)).filter((x): x is (typeof all)[number] => !!x);
+  const named = all.filter((x) => namedIn(h1, x.page.title));
+  const out: RelatedLink[] = [];
+  for (const x of [...linked, ...named]) {
+    if (out.length >= 3 || out.some((o) => o.href === x.href)) continue;
+    out.push({ title: x.page.title.replace(/\s+Dentistry$/, ""), href: x.href, text: x.page.seo.description, image: heroOf(x.page) });
   }
-  return (
-    <section className="bg-white py-14 md:py-20">
-      <div className="container-x max-w-[860px] text-[17px] leading-[1.7]">
-        {runs.map((r, n) =>
-          r.kind === "text" ? (
-            <RichText key={n} paras={r.paras} />
-          ) : (
-            <figure key={n} className="my-8">
-              <Image src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} sizes="(min-width: 900px) 860px, 100vw" className="h-auto w-full rounded-[12px]" />
-            </figure>
-          ),
-        )}
-      </div>
-    </section>
-  );
+  return out;
 }
 
+/** The approved area pages this page belongs with: linked from its text, or named in its heading ("West LA" in "West LA & Palms"). */
+function relatedAreas(h1: string, links: string[], areas: AreaPage[]): RelatedLink[] {
+  return areas
+    .filter((a) => a.approved && (links.includes(`/areas-we-serve/${a.slug}/`) || a.name.split("&").some((part) => namedIn(h1, part.trim()))))
+    .slice(0, 3)
+    .map((a) => ({ title: a.name, href: `/areas-we-serve/${a.slug}/`, text: a.seo.description, image: a.heroImage }));
+}
+
+/*
+ * Top to bottom (TTR-3307, Kia: "very plain ... have the video play on the top"): the hero with the site's video over the photo
+ * and the H1 and both buttons, the byline, the trust strip, the opening answer in its own card, one block per section (office
+ * photos beside every other one), the call band halfway, the practice's technology, related services and areas, the questions,
+ * anything after them, and the closing form. Phones and reduced motion get the photo only (components/sections/HeroVideo.tsx).
+ */
 export default async function SeoPageRoute({ params }: Props) {
-  const [page, hub, s] = await Promise.all([load(params), getAreasHub(), getSiteSettings()]);
+  const [page, hub, s, home, categories, services, areas] = await Promise.all([load(params), getAreasHub(), getSiteSettings(), getHome(), getCategories(), getServices(), getAreaPages()]);
   if (!page) notFound();
   const path = `/${page.slug}/`;
   const track = `page-${page.slug}`;
   const { before, faq, after } = splitFaq(page.body);
   const h1 = heading(page.title, [s.name, s.legalName]);
   const author = AUTHORS[DEFAULT_AUTHOR];
+  const { lead, sections } = sectionize(before);
+  const rest = sectionize(after);
+  const half = Math.ceil(sections.length / 2);
+  const links = linkedSitePaths(page.body);
+  const relServices = relatedServices(h1, links, categories, services);
+  const relAreas = relatedAreas(h1, links, areas);
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: h1, path }])} />
       <JsonLd data={seoPageSchema(page)} />
       {faq ? <JsonLd data={faqPageSchema(faq.items)} /> : null}
-      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={page.image ?? HERO} />
+      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={page.image ?? HERO} video />
       <Byline names={[author.name]} url={author.url} />
       <TrustStrip items={s.trustStrip} />
-      <Body items={before} />
-      <CtaBand s={s} page={track} />
+      <Lead items={lead} />
+      <Sections sections={sections.slice(0, half)} photos={PHOTOS} />
+      {sections.length > 1 ? <CtaBand s={s} page={track} /> : null}
+      <Sections sections={sections.slice(half)} photos={PHOTOS.slice(2)} startTone={half} />
+      {sections.length <= 1 ? <CtaBand s={s} page={track} /> : null}
+      {home.technology.items.length ? <HomeTechnology technology={home.technology} /> : null}
+      <RelatedPages heading="Related services" pages={relServices} tone="bg-paper" />
+      <RelatedPages heading="Areas We Serve" pages={relAreas} />
       {faq ? <AreaFaq faqs={faq.items} heading={faq.heading} /> : null}
-      {after.length ? <Body items={after} /> : null}
+      <Lead items={rest.lead} />
+      <Sections sections={rest.sections} photos={[]} />
       <FinalCta s={s} page={track} heading={hub.ctaHeading} />
       <StickyMobileBar s={s} page={track} />
     </>
