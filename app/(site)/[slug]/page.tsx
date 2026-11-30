@@ -58,8 +58,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return page ? pageMetadata(page.seo, `/${page.slug}/`, page.image ?? HERO) : { robots: { index: false } };
 }
 
-/** Office photos beside the text blocks (lib/data/images.ts), in this order. */
-const PHOTOS = [images.treatmentRoomSmileWide, images.teamTreatingPatientWide, images.imagingArea, images.frontDeskSignWide, images.treatmentChair, images.lobbyRoundTableWide];
+/** Office photos beside the text blocks (lib/data/images.ts), in this order. Not the treatment room smile shot (Kia, Nov 30: a bad image). */
+const PHOTOS = [images.teamTreatingPatientWide, images.imagingArea, images.frontDeskSignWide, images.treatmentChair, images.lobbyRoundTableWide];
 
 const heroOf = (p: { sections: { _type: string }[] }) => {
   const h = p.sections[0];
