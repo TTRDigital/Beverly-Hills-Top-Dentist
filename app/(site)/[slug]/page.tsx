@@ -85,8 +85,8 @@ function relatedAreas(h1: string, links: string[], areas: AreaPage[]): RelatedLi
 
 /*
  * Top to bottom (TTR-3307; Kia, Nov 30: "remove the images on the page ... None of them is good. Just keep the homepage banner
- * video on the top"): the homepage banner video under the H1 and both buttons (the homepage's poster photo underneath; phones
- * and reduced motion get the poster only, components/sections/HeroVideo.tsx), the byline and trust strip, then one centred
+ * video on the top"): the hero exactly as in #62, with the homepage banner video under the H1 and both buttons (the page photo
+ * underneath; phones and reduced motion get that photo only, components/sections/HeroVideo.tsx), the byline and trust strip, then one centred
  * column: the opening answer in a light card, the sections with thin dividers, related services and areas as text cards, the
  * questions, anything after them; then the one booking block (buttons, hours and form) and the sticky bar on phones.
  * No photos in the body, even ones the page carries.
@@ -109,7 +109,7 @@ export default async function SeoPageRoute({ params }: Props) {
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: h1, path }])} />
       <JsonLd data={seoPageSchema(page)} />
       {faq ? <JsonLd data={faqPageSchema(faq.items)} /> : null}
-      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={images.heroPoster} video />
+      <AreaHero s={s} page={track} heading={h1} subhead={page.subhead} image={page.image ?? HERO} video />
       <Byline names={[author.name]} url={author.url} />
       <TrustStrip items={s.trustStrip} />
       <article className="bg-white py-12 md:py-16">
