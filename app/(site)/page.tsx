@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAreasHub, getCaseGroup, getHome } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { HomeNewPhotos } from "@/components/sections/NewPhotos";
 import { HomeHero, HomeIntro, HomeStory, HomeTechnology, HomeValues, OurWork } from "@/components/sections/HomeSections";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +15,7 @@ export default async function HomePage() {
     <>
       <HomeHero hero={home.hero} />
       <HomeIntro intro={home.intro} />
+      <HomeNewPhotos />
       <HomeStory story={home.story} />
       <HomeTechnology technology={home.technology} />
       <OurWork work={home.work} cases={results} />

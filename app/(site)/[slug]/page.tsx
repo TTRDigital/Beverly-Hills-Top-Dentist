@@ -10,6 +10,7 @@ import { AUTHORS, DEFAULT_AUTHOR } from "@/lib/data/blog";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { AreaHero, Byline, FinalCta, StickyMobileBar, TrustStrip } from "@/components/areas/AreaBlocks";
 import { COLUMN, Lead, RelatedPages, Sections, type RelatedLink } from "@/components/areas/SeoPageBlocks";
+import { PageTeamPhoto, PageTreatmentPhotos } from "@/components/sections/NewPhotos";
 import { Accordion } from "@/components/ui/Accordion";
 import { RichText } from "@/components/ui/RichText";
 
@@ -89,7 +90,8 @@ function relatedAreas(h1: string, links: string[], areas: AreaPage[]): RelatedLi
  * phones and reduced motion get that still only, components/sections/HeroVideo.tsx), the byline and trust strip, then one centred
  * column: the opening answer in a light card, the sections with thin dividers, related services and areas as text cards, the
  * questions, anything after them; then the one booking block (buttons, hours and form) and the sticky bar on phones.
- * No photos in the body, even ones the page carries.
+ * Photos (Kia, Dec 3, replacing the Nov 30 rule): the page's own body photos are still left out, but the new practice photos Dr. Shir sent show on
+ * every page: the team photo under the opening answer and two treatment photos after the first sections (components/sections/NewPhotos.tsx).
  */
 export default async function SeoPageRoute({ params }: Props) {
   const [page, hub, s, categories, services, areas] = await Promise.all([load(params), getAreasHub(), getSiteSettings(), getCategories(), getServices(), getAreaPages()]);
@@ -115,7 +117,9 @@ export default async function SeoPageRoute({ params }: Props) {
       <article className="bg-white py-12 md:py-16">
         <div className={COLUMN}>
           <Lead items={lead} />
+          <PageTeamPhoto />
           <Sections sections={sections} />
+          <PageTreatmentPhotos slug={page.slug} />
           <RelatedPages heading="Related services" pages={relServices} />
           <RelatedPages heading="Areas We Serve" pages={relAreas} />
           {faq ? (
