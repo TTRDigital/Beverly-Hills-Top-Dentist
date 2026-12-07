@@ -65,7 +65,6 @@ export const images = {
   newTeamGroup: { src: "/images/new/team-group.jpg", alt: "The team at Beverly Hills Dental Arts Studio standing together and smiling in the treatment room", width: 1080, height: 1149 },
   newTreatmentA: { src: "/images/new/treatment-a.jpg", alt: "Dr. Shir's team treating a patient in a treatment room with a window of purple wisteria", width: 1500, height: 2000 },
   newTreatmentB: { src: "/images/new/treatment-b.jpg", alt: "A dentist and an assistant working with a patient in the treatment room", width: 1500, height: 2664 },
-  newTreatmentC: { src: "/images/new/treatment-c.jpg", alt: "A dentist wearing magnifying loupes treating a patient, with an assistant beside him", width: 1500, height: 2000 },
   newTreatmentD: { src: "/images/new/treatment-d.jpg", alt: "A dentist and an assistant at the chair during a patient's visit", width: 1500, height: 2000 },
 } satisfies Record<string, Img>;
 

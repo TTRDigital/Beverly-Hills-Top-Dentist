@@ -5,7 +5,7 @@ import { images } from "@/lib/data/images";
  * The new photos Dr. Shir sent (TTR-3434, Dec 1). Kia, Dec 3: use them on the pages TTR OS writes (this replaces the Nov 30 "no photos" rule for those pages). Not on the homepage: Kia, Dec 3, "don't touch the home page". Real photos of the practice only. No names are written under a photo, because the people in it are not
  * named in the photo files; the captions say only what the photo shows.
  */
-const TREATMENT = [images.newTreatmentA, images.newTreatmentC, images.newTreatmentD, images.newTreatmentB] as const;
+const TREATMENT = [images.newTreatmentA, images.newTreatmentD, images.newTreatmentB] as const;
 
 /** A small stable number from a page's address, so each page picks different treatment photos but a page always shows the same ones. */
 function pick(slug: string): number {
