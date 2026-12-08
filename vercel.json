@@ -846,16 +846,6 @@
       "statusCode": 301
     },
     {
-      "source": "/dental-services/dental-technology/soft-tissue-lasers",
-      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
-      "statusCode": 301
-    },
-    {
-      "source": "/dental-services/dental-technology/soft-tissue-lasers/",
-      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
-      "statusCode": 301
-    },
-    {
       "source": "/dental-services/periodontal-treatments/antibiotic-periodontal-therapy",
       "destination": "/services/periodontic-dentistry/gum-disease-treatment/",
       "statusCode": 301
@@ -2263,6 +2253,16 @@
     {
       "source": "/dental-services/dental-technology/ct-scanning/",
       "destination": "/services/dental-technology/ct-scans/",
+      "permanent": true
+    },
+    {
+      "source": "/dental-services/dental-technology/soft-tissue-lasers",
+      "destination": "/services/dental-technology/",
+      "permanent": true
+    },
+    {
+      "source": "/dental-services/dental-technology/soft-tissue-lasers/",
+      "destination": "/services/dental-technology/",
       "permanent": true
     }
   ],
