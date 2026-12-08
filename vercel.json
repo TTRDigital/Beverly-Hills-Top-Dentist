@@ -940,6 +940,11 @@
       "statusCode": 301
     },
     {
+      "source": "/wp-content/uploads/2025/08/bcce5b3e-2188-4aba-91c0-efc8ca1d46da.pdf",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
       "source": "/wp-content/uploads/2026/05/2c4351b6-4301-4974-a83c-26fa58c39c86((?:-scaled|-e\\d+)?(?:-\\d+x\\d+)?)\\.png",
       "destination": "/images/insurance/cigna.png",
       "statusCode": 301
