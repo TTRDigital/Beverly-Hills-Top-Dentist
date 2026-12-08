@@ -6,15 +6,37 @@
     { "source": "/blog/dental-bridges-beverly-hills", "destination": "/blog/bridge-or-implant-beverly-hills/", "permanent": true },
     { "source": "/blog/dental-bridges-beverly-hills/", "destination": "/blog/bridge-or-implant-beverly-hills/", "permanent": true },
     {
-      "source": "/:path*",
+      "source": "/:path((?!cms(?:/|$)|api/|_next/).*)",
       "has": [
         {
           "type": "host",
           "value": "beverly-hills-top-dentist.vercel.app"
         }
       ],
-      "destination": "https://beverlyhillstopdentist.com/:path*",
-      "permanent": true
+      "destination": "https://beverlyhillstopdentist.com/:path",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!cms(?:/|$)|api/|_next/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "beverly-hills-top-dentist-ttr15.vercel.app"
+        }
+      ],
+      "destination": "https://beverlyhillstopdentist.com/:path",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!cms(?:/|$)|api/|_next/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "beverly-hills-top-dentist-git-claude-beverly-hills-24a963-ttr15.vercel.app"
+        }
+      ],
+      "destination": "https://beverlyhillstopdentist.com/:path",
+      "statusCode": 301
     },
     {
       "source": "/:path*",
@@ -439,12 +461,12 @@
     },
     {
       "source": "/locations",
-      "destination": "/",
+      "destination": "/areas-we-serve/",
       "statusCode": 301
     },
     {
       "source": "/locations/",
-      "destination": "/",
+      "destination": "/areas-we-serve/",
       "statusCode": 301
     },
     {
@@ -754,6 +776,166 @@
     },
     {
       "source": "/dental-services/",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/appointment-request",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/appointment-request/",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/cosmetic-dentist/dental-bonding",
+      "destination": "/services/cosmetic-dentistry/dental-bonding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/cosmetic-dentist/dental-bonding/",
+      "destination": "/services/cosmetic-dentistry/dental-bonding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology",
+      "destination": "/services/dental-technology/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/",
+      "destination": "/services/dental-technology/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/digital-scanning",
+      "destination": "/services/dental-technology/digital-scanner/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/digital-scanning/",
+      "destination": "/services/dental-technology/digital-scanner/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/digital-x-rays",
+      "destination": "/services/dental-technology/digital-x-rays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/digital-x-rays/",
+      "destination": "/services/dental-technology/digital-x-rays/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/soft-tissue-lasers",
+      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/soft-tissue-lasers/",
+      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/periodontal-treatments/antibiotic-periodontal-therapy",
+      "destination": "/services/periodontic-dentistry/gum-disease-treatment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/periodontal-treatments/antibiotic-periodontal-therapy/",
+      "destination": "/services/periodontic-dentistry/gum-disease-treatment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/periodontal-treatments/deep-cleaning-scaling-root-planing",
+      "destination": "/services/periodontic-dentistry/deep-cleanings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/dental-services/periodontal-treatments/deep-cleaning-scaling-root-planing/",
+      "destination": "/services/periodontic-dentistry/deep-cleanings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-resources",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-resources/",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-resources/financial-options",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-resources/financial-options/",
+      "destination": "/appointment/",
+      "statusCode": 301
+    },
+    {
+      "source": "/reviews",
+      "destination": "/about-us/",
+      "statusCode": 301
+    },
+    {
+      "source": "/reviews/",
+      "destination": "/about-us/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/cosmetic-dentistry/dental-bonding",
+      "destination": "/services/cosmetic-dentistry/dental-bonding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/cosmetic-dentistry/dental-bonding/",
+      "destination": "/services/cosmetic-dentistry/dental-bonding/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/cosmetic-dentistry/smile-makeover",
+      "destination": "/services/cosmetic-dentistry/smile-makeover/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/cosmetic-dentistry/smile-makeover/",
+      "destination": "/services/cosmetic-dentistry/smile-makeover/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/general-family-dentistry/tmj-treatment",
+      "destination": "/services/preventive-dentistry/night-guards/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/general-family-dentistry/tmj-treatment/",
+      "destination": "/services/preventive-dentistry/night-guards/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/restorative-dentistry/dental-crowns",
+      "destination": "/services/restorative-dentistry/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/restorative-dentistry/dental-crowns/",
+      "destination": "/services/restorative-dentistry/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services",
+      "destination": "/services/",
+      "statusCode": 301
+    },
+    {
+      "source": "/our-services/",
       "destination": "/services/",
       "statusCode": 301
     },
@@ -2062,6 +2244,11 @@
     {
       "source": "/(.*)",
       "has": [{ "type": "cookie", "key": "__prerender_bypass" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "beverly-hills-top-dentist.vercel.app" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
