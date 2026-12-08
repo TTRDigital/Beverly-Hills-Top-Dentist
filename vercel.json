@@ -2257,12 +2257,12 @@
     },
     {
       "source": "/dental-services/dental-technology/soft-tissue-lasers",
-      "destination": "/services/dental-technology/",
+      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
       "permanent": true
     },
     {
       "source": "/dental-services/dental-technology/soft-tissue-lasers/",
-      "destination": "/services/dental-technology/",
+      "destination": "/services/periodontic-dentistry/laser-gum-treatments/",
       "permanent": true
     },
     {
