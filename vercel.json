@@ -2264,6 +2264,16 @@
       "source": "/dental-services/dental-technology/soft-tissue-lasers/",
       "destination": "/services/dental-technology/",
       "permanent": true
+    },
+    {
+      "source": "/cosmetic-dentistry.php",
+      "destination": "/services/cosmetic-dentistry/",
+      "permanent": true
+    },
+    {
+      "source": "/cosmetic-dentistry.php/",
+      "destination": "/services/cosmetic-dentistry/",
+      "permanent": true
     }
   ],
   "headers": [
