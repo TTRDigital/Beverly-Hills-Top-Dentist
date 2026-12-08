@@ -1,10 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/images/before-after/:file*", "destination": "/before-after/", "statusCode": 301 },
-    { "source": "/_img/images/before-after/:file*", "destination": "/before-after/", "statusCode": 301 },
-    { "source": "/blog/dental-bridges-beverly-hills", "destination": "/blog/bridge-or-implant-beverly-hills/", "permanent": true },
-    { "source": "/blog/dental-bridges-beverly-hills/", "destination": "/blog/bridge-or-implant-beverly-hills/", "permanent": true },
+    {
+      "source": "/images/before-after/:file*",
+      "destination": "/before-after/",
+      "statusCode": 301
+    },
+    {
+      "source": "/_img/images/before-after/:file*",
+      "destination": "/before-after/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/dental-bridges-beverly-hills",
+      "destination": "/blog/bridge-or-implant-beverly-hills/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/dental-bridges-beverly-hills/",
+      "destination": "/blog/bridge-or-implant-beverly-hills/",
+      "permanent": true
+    },
     {
       "source": "/:path((?!cms(?:/|$)|api/|_next/).*)",
       "has": [
@@ -2238,18 +2254,48 @@
       "source": "/:prefix(category|tag)/:rest*{/}?",
       "destination": "/blog/",
       "statusCode": 301
+    },
+    {
+      "source": "/dental-services/dental-technology/ct-scanning",
+      "destination": "/services/dental-technology/ct-scans/",
+      "permanent": true
+    },
+    {
+      "source": "/dental-services/dental-technology/ct-scanning/",
+      "destination": "/services/dental-technology/ct-scans/",
+      "permanent": true
     }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "cookie", "key": "__prerender_bypass" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "has": [
+        {
+          "type": "cookie",
+          "key": "__prerender_bypass"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": "beverly-hills-top-dentist.vercel.app" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "has": [
+        {
+          "type": "host",
+          "value": "beverly-hills-top-dentist.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/(.*)",
