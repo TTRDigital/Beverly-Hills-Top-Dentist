@@ -7,7 +7,7 @@ import { ArrowRight } from "@/components/ui/Icons";
  * Blocks for the pages TTR OS writes (seoPage, TTR-3307). Content first and calm (Kia, Nov 30: "remove the images on the
  * page ... Just keep the homepage banner video on the top"): one centred column, no photos, quiet dividers between sections.
  * No words are added here: headings and text all come from the page, and the related cards use the titles and descriptions
- * of the site's own pages.
+ * of the site's own pages. Photos: since Dec 3 (Kia) the new practice photos show on the page (NewPhotos.tsx); the page's own body photos are still left out.
  */
 
 /** The reading column: 680 to 720 px wide, centred. */
