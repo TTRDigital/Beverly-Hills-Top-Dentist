@@ -6,10 +6,10 @@
  *
  * The webhook URLs live in lead-config.php (next to public_html or in this
  * folder; blocked from the web by .htaccess), returning
- *   ['webhook_urls' => ['https://services.leadconnectorhq.com/hooks/...', ...]]
- * The deploy workflow writes it when the GHL_WEBHOOK_URL secret is set.
- * Until then, requests are accepted (the visitor sees the thank-you page) but
- * NOT forwarded anywhere, and the server error log says so.
+ *   ['webhook_urls' => ['https://...', ...]]
+ * The deploy workflow writes it from the GHL_WEBHOOK_URL GitHub secret (the
+ * webhooks are never in the code: the repository is public). Without it, the
+ * visitor is asked to call instead and the server error log says so.
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -107,8 +107,8 @@ foreach ((array) $list as $url) {
 }
 $webhooks = array_values(array_unique($webhooks));
 if (!$webhooks) {
-    error_log('[lead] No GoHighLevel webhook configured (lead-config.php): request accepted but NOT sent.');
-    reply(200, ['ok' => true, 'delivered' => false]);
+    error_log('[lead] No GoHighLevel webhook configured (lead-config.php, from the GHL_WEBHOOK_URL secret): request NOT sent, the visitor was asked to call.');
+    reply(503, ['ok' => false, 'error' => 'The form is not connected yet. Please call us instead.']);
 }
 
 /** E.164 for US numbers. */

@@ -1,9 +1,9 @@
 /*
  * Appointment form handler on Vercel (Vercel has no PHP). It does what public/api/lead.php does on SiteGround: validates
  * the request like the form, filters spam, and posts the lead as flat JSON to the GoHighLevel inbound webhook. Keep the
- * two in sync. The webhooks are listed in lib/ghl.ts (a GHL_WEBHOOK_URL environment variable on Vercel adds more).
+ * two in sync. The webhooks come only from the GHL_WEBHOOK_URL environment variable on Vercel (lib/ghl.ts).
  */
-import { deliverLead, ghlWebhooks, isSandbox } from "@/lib/ghl";
+import { deliverLead, isSandbox } from "@/lib/ghl";
 import { attributionKeys, MIN_FILL_MS } from "@/lib/lead-options";
 import { sendLeadToTtrOs } from "@/lib/ttr-os-lead";
 import { after } from "next/server";
@@ -80,7 +80,8 @@ export async function POST(request: Request) {
     console.warn("[lead] not production: the request was accepted and nothing was sent");
     return reply(200, { ok: true, delivered: true, sandbox: true });
   }
-  if (!ghlWebhooks().length) return reply(503, { ok: false, error: "The form is not connected yet. Please call us instead." });
+  // No early "not connected" answer: if GHL_WEBHOOK_URL is missing, lib/ghl.ts logs it and the lead still goes to TTR OS.
+  // The visitor is told it was sent only when GoHighLevel or TTR OS really accepted it (502 "please call us" otherwise).
 
   // E.164 for US numbers.
   const digits = lead.phone.replace(/\D/g, "");
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
   payload.lead_id = text(input, "lead_id", 80);
   payload.event_id = text(input, "event_id", 100);
 
-  // TTR OS is the practice's record of every request (TTR-1164); the GoHighLevel webhooks in lib/ghl.ts get a copy until Kia says to stop.
+  // TTR OS is the practice's record of every request (TTR-1164); the GoHighLevel webhooks (GHL_WEBHOOK_URL, lib/ghl.ts) get a copy until Kia says to stop.
   // The request counts as saved when either accepts it, so a lead is never lost to one side being down.
   const [ghl, os] = await Promise.all([
     deliverLead(payload, "lead"),
