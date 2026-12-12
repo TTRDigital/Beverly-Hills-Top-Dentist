@@ -6,7 +6,7 @@
 #   SG_FTP_SERVER    FTP host from SiteGround Site Tools > Site > FTP Accounts
 #   SG_FTP_USERNAME  FTP account whose folder is the site's public_html
 #   SG_FTP_PASSWORD
-#   GHL_WEBHOOK_URL  optional: replaces the GoHighLevel webhook list set below (comma-separated)
+#   GHL_WEBHOOK_URL  required for uploads: the GoHighLevel inbound webhooks (comma-separated), never in the code
 # Optional repository variables (Settings > Secrets and variables > Actions > Variables):
 #   GHL_CHAT_WIDGET_ID, GA_ID, GTM_ID
 name: Deploy to SiteGround
@@ -35,8 +35,9 @@ jobs:
       # The appointment form's GoHighLevel inbound webhook. It is written only into
       # api/lead-config.php on SiteGround (never served, see .htaccess), not into
       # public/, because hosts without PHP (e.g. Vercel previews) serve .php as text.
-      # Same list as lib/ghl.ts: every lead goes to each of these (comma-separated). A GHL_WEBHOOK_URL secret replaces the list.
-      GHL_WEBHOOK_URL: ${{ secrets.GHL_WEBHOOK_URL || 'https://services.leadconnectorhq.com/hooks/4f5ooGf1YaKbVDMaK1ft/webhook-trigger/ce205296-0ed3-45f7-b761-409d18189c2e,https://services.leadconnectorhq.com/hooks/4f5ooGf1YaKbVDMaK1ft/webhook-trigger/LBQDldmGnUwLcvmrXwcl' }}
+      # Every lead goes to each of these (comma-separated). Only from the secret: the repository is public, so no webhook
+      # address is ever written here (lib/ghl.test.ts fails on one).
+      GHL_WEBHOOK_URL: ${{ secrets.GHL_WEBHOOK_URL }}
       NEXT_PUBLIC_GHL_CHAT_WIDGET_ID: ${{ vars.GHL_CHAT_WIDGET_ID }}
       NEXT_PUBLIC_GA_ID: ${{ vars.GA_ID }}
       NEXT_PUBLIC_GTM_ID: ${{ vars.GTM_ID }}
@@ -61,6 +62,17 @@ jobs:
           path: out/
           include-hidden-files: true
           retention-days: 14
+
+      # Without the secret the uploaded form would have no webhook (and the upload would remove the server's
+      # lead-config.php), so an upload stops here instead. A build-only run just warns. The value is never printed.
+      - name: Check form settings
+        if: env.GHL_WEBHOOK_URL == ''
+        run: |
+          if [ -n "$SG_FTP_SERVER" ]; then
+            echo "::error::The GHL_WEBHOOK_URL secret is not set: the appointment form would not reach GoHighLevel. Add it (Settings > Secrets and variables > Actions) and re-run. Nothing was uploaded."
+            exit 1
+          fi
+          echo "::warning::The GHL_WEBHOOK_URL secret is not set (build check only, nothing is uploaded)."
 
       - name: Write form settings
         if: env.GHL_WEBHOOK_URL != ''

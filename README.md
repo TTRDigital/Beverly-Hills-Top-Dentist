@@ -69,7 +69,7 @@ Automatic deploys (`.github/workflows/deploy-siteground.yml`) build and upload o
 |---|---|
 | `SG_FTP_SERVER` | FTP host (Site Tools > Site > FTP Accounts > Manage > FTP credentials) |
 | `SG_FTP_USERNAME` / `SG_FTP_PASSWORD` | an FTP account whose folder is the site's `public_html` |
-| `GHL_WEBHOOK_URL` | optional: the appointment form's GoHighLevel webhook is already set in the workflow (`deploy-siteground.yml`); this secret overrides it. The workflow writes it to `api/lead-config.php` (never served, see `.htaccess`) |
+| `GHL_WEBHOOK_URL` | required before uploads: the GoHighLevel inbound webhooks for the appointment form (comma-separated). Never written in the code (the repository is public; `lib/ghl.test.ts` fails on any webhook address). The workflow writes it to `api/lead-config.php` (never served, see `.htaccess`) and stops before uploading when it is missing |
 
 Optional repository **variables** (not secrets): `GHL_CHAT_WIDGET_ID` (shows the GoHighLevel chat, loaded after the first interaction or 4 s), `GA_ID`, `GTM_ID`. The old site's source had no GA4 or GTM tag, so none is set.
 

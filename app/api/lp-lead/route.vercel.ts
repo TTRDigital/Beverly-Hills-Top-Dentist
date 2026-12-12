@@ -2,7 +2,7 @@
  * Lead handler for the ChatGPT Ads landing pages (/lp/, TTR-1156). Same delivery as app/api/lead/route.vercel.ts (the practice's
  * GoHighLevel inbound webhook), with the landing page's rules: name, phone and a short comment required (Nov 5, 2026), email optional, and the page key plus campaign details kept as hidden fields in the internal lead record.
  */
-import { deliverLead, ghlWebhooks, isSandbox } from "@/lib/ghl";
+import { deliverLead, isSandbox } from "@/lib/ghl";
 import { MIN_FILL_MS } from "@/lib/lead-options";
 import { sendLeadToTtrOs } from "@/lib/ttr-os-lead";
 import { after } from "next/server";
@@ -68,7 +68,8 @@ export async function POST(request: Request) {
     console.warn("[lead] not production: the request was accepted and nothing was sent");
     return reply(200, { ok: true, delivered: true, sandbox: true });
   }
-  if (!ghlWebhooks().length) return reply(503, { ok: false, error: "The form is not connected yet. Please call us instead." });
+  // No early "not connected" answer: if GHL_WEBHOOK_URL is missing, lib/ghl.ts logs it and the lead still goes to TTR OS.
+  // The visitor is told it was sent only when GoHighLevel or TTR OS really accepted it (502 "please call us" otherwise).
 
 
   const digits = phoneIn.replace(/\D/g, "");
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
   payload.lead_id = text(input, "lead_id", 80);
   payload.event_id = text(input, "event_id", 100);
 
-  // TTR OS is the practice's record of every request (TTR-1164); the GoHighLevel webhooks in lib/ghl.ts get a copy until Kia says to stop.
+  // TTR OS is the practice's record of every request (TTR-1164); the GoHighLevel webhooks (GHL_WEBHOOK_URL, lib/ghl.ts) get a copy until Kia says to stop.
   // The request counts as saved when either accepts it, so a lead is never lost to one side being down.
   const PAGE_LABEL: Record<string, string> = { "general-biomimetic": "General and biomimetic dentistry", "clear-aligners": "Clear aligners", emergency: "Emergency dentist", "dental-implants": "Dental implants", "veneers-smile-makeover": "Veneers and smile makeovers", "cleaning-exam": "Teeth cleaning and new patient exams", "teeth-whitening": "Teeth whitening", "full-arch-implants": "Full arch implants", "dental-crowns": "Dental crowns and broken tooth repair", "dental-bridges": "Dental bridges", "tooth-colored-fillings": "Tooth-colored fillings", "restorative-dentistry": "Restorative dentistry", "full-mouth-rehabilitation": "Full mouth rehabilitation", "gum-health": "Gum health and gum disease treatment", "dental-anxiety": "Dental anxiety and nervous patients", "second-opinion": "Dental second opinion", "bad-breath": "Bad breath", "sensitive-teeth": "Sensitive teeth", toothache: "Toothache and urgent care", "broken-tooth": "Broken tooth repair", "new-patient": "New patient visit", "best-dentist": "Dentist consultation", "dentist-near-me": "Dentist near me" };
   const hid = Object.fromEntries(HIDDEN.map((k) => [k, text(input, k, 300)]));
