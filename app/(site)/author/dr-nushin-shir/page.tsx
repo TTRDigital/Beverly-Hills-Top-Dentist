@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getPosts, getSiteSettings } from "@/lib/content";
+import { getPageAddition, getPosts, getSiteSettings } from "@/lib/content";
+import { applyOpening, sectionParas } from "@/lib/content-page";
 import { pageMetadata } from "@/lib/seo";
 import { authorSchema, breadcrumbSchema } from "@/lib/schema";
 import { AUTHORS, authorFor, DEFAULT_AUTHOR } from "@/lib/data/blog";
@@ -9,15 +10,22 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { PhoneIcon } from "@/components/ui/Icons";
 import { PostCard } from "@/components/blog/PostCard";
 import { btnOnDark, btnPrimary, card, eyebrow } from "@/components/blog/styles";
+import { Inline } from "@/components/ui/RichText";
+import { AddedSections } from "@/components/blog/AddedSections";
 
 const css = (i: number) => ({ "--i": i }) as React.CSSProperties;
 const author = AUTHORS[DEFAULT_AUTHOR];
 const PATH = author.url;
+const ROLE = "Principal dentist, Beverly Hills Dental Arts Studio";
+const BIO =
+  "Dr. Shir earned her DDS from UCLA and holds two master\u2019s degrees in public health from UCLA, in epidemiology and healthcare policy. She has practiced dentistry for over 30 years and has a background teaching restorative dentistry.";
 
 /*
  * Dr. Shir's author page. It replaces the WordPress /author/dr-nushin-shir/ page that every old blog post pointed to.
  * Every fact here comes from the About Us team data: no awards, ratings or credentials are added. The list holds all of
  * her posts (the ones whose byline resolves to her, the same rule the byline link uses).
+ * The H1, the role line and the bio are written here; a published TTR OS page addition for this address (lib/content-page.ts,
+ * TTR-3983) can change them (a new first sentence goes in front of the bio) and add sections before the closing band.
  */
 export const metadata: Metadata = pageMetadata(
   {
@@ -29,8 +37,9 @@ export const metadata: Metadata = pageMetadata(
 );
 
 export default async function AuthorPage() {
-  const [allPosts, settings] = await Promise.all([getPosts(), getSiteSettings()]);
+  const [allPosts, settings, add] = await Promise.all([getPosts(), getSiteSettings(), getPageAddition(PATH)]);
   const posts = allPosts.filter((p) => authorFor(p.author) === author);
+  const [role, bio] = applyOpening([ROLE, BIO], add, 1);
   return (
     <>
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog/" }, { name: author.name, path: PATH }])} />
@@ -68,13 +77,17 @@ export default async function AuthorPage() {
                 Author
               </p>
               <h1 className="post-rise mt-3 text-[2rem] font-semibold leading-[1.1] text-ink sm:text-[2.5rem] lg:text-[2.875rem]" style={css(3)}>
-                {author.name}, {author.credentials}
+                {add?.h1?.trim() || (
+                  <>
+                    {author.name}, {author.credentials}
+                  </>
+                )}
               </h1>
               <p className="post-rise mt-2 text-lg text-ink/70" style={css(4)}>
-                Principal dentist, Beverly Hills Dental Arts Studio
+                <Inline text={role} />
               </p>
               <p className="post-rise mt-5 max-w-[620px] text-lg leading-[1.7] text-body" style={css(5)}>
-                Dr. Shir earned her DDS from UCLA and holds two master&rsquo;s degrees in public health from UCLA, in epidemiology and healthcare policy. She has practiced dentistry for over 30 years and has a background teaching restorative dentistry.
+                <Inline text={bio} />
               </p>
               <div className="post-rise mt-7 flex flex-col gap-4 sm:flex-row sm:items-center" style={css(6)}>
                 <Link href="/appointment/" data-track="book_appointment" className={btnPrimary}>
@@ -116,6 +129,8 @@ export default async function AuthorPage() {
           )}
         </div>
       </section>
+
+      <AddedSections sections={sectionParas(add?.sections)} />
 
       <section aria-labelledby="consult-title" className="bg-brand py-14 text-white">
         <div className="container-box flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">

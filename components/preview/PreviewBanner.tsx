@@ -9,6 +9,8 @@ export async function PreviewBanner() {
       justifyContent: "space-between", flexWrap: "wrap", padding: "10px 14px", borderRadius: 12, background: "#1f2a24", color: "#fff",
       fontSize: 14, lineHeight: 1.4, boxShadow: "0 6px 24px rgba(0,0,0,.25)" }}>
       <span><strong>Preview.</strong> This is a draft for your review. It is not on the live website yet.</span>
+      {/* A full page load on purpose: the exit route clears the draft-mode cookie and redirects, which a client-side Link cannot do. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/api/preview/exit/" style={{ color: "#fff", textDecoration: "underline" }}>Leave preview</a>
     </div>
   );

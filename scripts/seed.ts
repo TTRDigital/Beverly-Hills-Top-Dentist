@@ -13,8 +13,8 @@
  *   npm run seed -- --export=docs/lp-sanity-documents.json  # EXPORT MODE: write the new ad landing pages to a file; no token, no network, no upload
  *   npm run seed -- --only=areaPage-santa-monica --export-docs=docs/ttr-579/areaPage-santa-monica.json  # the same export mode
  *
- * Writes to project q5yxih7t / production unless NEXT_PUBLIC_SANITY_PROJECT_ID /
- * NEXT_PUBLIC_SANITY_DATASET say otherwise (environment or .env.local). Needs
+ * Writes to project q5yxih7t (pinned in sanity/env.ts) / production unless
+ * NEXT_PUBLIC_BHD_SANITY_DATASET says otherwise (environment or .env.local). Needs
  * SANITY_WRITE_TOKEN (Editor token from sanity.io/manage > API > Tokens) in
  * .env.local. Without --force, anything an editor already changed is kept.
  */

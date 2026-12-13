@@ -90,6 +90,20 @@ Same fields as the old form (Full Name, Email Address, Phone Number, Comment) pl
 - Writing needs `SANITY_WRITE_TOKEN` (Editor token) in Vercel > Settings > Environment Variables (Production). Remove or rotate it afterwards.
 - Redeploy on Vercel afterwards; the pages read Sanity at build time.
 
+## Page additions from TTR OS (TTR-3983)
+
+8 pages have their H1 or opening words in code, not in the CMS: the blog list (`/blog/`), Dr. Shir's author page (`/author/dr-nushin-shir/`) and the six built-in posts (`lib/data/site.ts`, `lib/data/posts-*.ts`; Sanity has no published posts). TTR OS fixes them by saving a **Page addition** (`sanity/schemaTypes/pageAddition.ts`, in /cms under "Page additions (TTR OS)") for the page's address, in the same shape as on the Alpha and Ideal sites:
+
+| Field | What the page shows |
+| --- | --- |
+| `path` | the page it adds to, e.g. `/blog/night-guards-hollywood/` (it never creates a page) |
+| `h1` | the new H1 text (on a post: its title) |
+| `firstSentence` `{from, to}` | the exact visible words `from` become `to` in the opening words, also across **bold** and link marks; not found: nothing changes |
+| `leadSentence` | a sentence in front of the opening words, after any italic byline or leading H2 (on the author page: in front of the bio) |
+| `sections` | H2 sections (text, bullets, cards) before the page's closing questions or call to action; on a post, joined into the article before its questions, and listed in its contents |
+
+`lib/content-page.ts` applies it (tests: `lib/content-page.test.ts`); `getPageAddition` in `lib/content.ts` reads it. Only a **published** addition is read on the live site (cached, refreshed on publish by `/api/revalidate` like the rest). A signed TTR OS preview (`/api/preview`) reads the drafts, so a draft addition shows there on these built-in pages. Until one is published, no page changes.
+
 ## Editing in /cms
 
 - **Site settings:** name, phone, address, map link, hours, social links, header button, main menu (with both dropdown levels), logos, privacy policy link (not shown on the site at the moment).
@@ -107,7 +121,7 @@ npm run typecheck  # TypeScript
 npm run build      # WebP copies + static export to out/
 ```
 
-Builds in an environment that already sets another project's Sanity variables: `env -u NEXT_PUBLIC_SANITY_PROJECT_ID -u NEXT_PUBLIC_SANITY_DATASET npm run build`.
+The Sanity project (`q5yxih7t`) is pinned in `sanity/env.ts`, so a shared or empty `NEXT_PUBLIC_SANITY_PROJECT_ID` never changes what the site reads. `NEXT_PUBLIC_BHD_SANITY_DATASET` picks another dataset (default `production`).
 
 - `lib/data/*`: built-in content (fallbacks and seed source). `services.ts` was generated from the old Elementor markup (McLean / Virginia place names and stray implant FAQs removed); `images.ts` lists every photo with alt text.
 - `lib/content.ts`: GROQ queries, the merge over fallbacks, and normalization of CMS sections.

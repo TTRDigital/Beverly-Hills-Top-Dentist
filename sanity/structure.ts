@@ -32,6 +32,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem().title("Services").icon(FileText).child(S.documentTypeList("service").title("Services").defaultOrdering([{ field: "order", direction: "asc" }])),
       S.listItem().title("Area pages").icon(MapPin).child(S.documentTypeList("areaPage").title("Area pages").defaultOrdering([{ field: "order", direction: "asc" }])),
       S.listItem().title("Pages from TTR OS").icon(MapPin).child(S.documentTypeList("seoPage").title("Pages from TTR OS")),
+      S.listItem().title("Page additions (TTR OS)").icon(FileText).child(S.documentTypeList("pageAddition").title("Page additions (TTR OS)")),
       S.divider(),
       S.listItem().title("Before & after cases").icon(Images).child(S.documentTypeList("beforeAfterCase").title("Before & after cases").defaultOrdering([{ field: "order", direction: "asc" }])),
       S.listItem().title("Team").icon(Users).child(S.documentTypeList("teamMember").title("Team").defaultOrdering([{ field: "order", direction: "asc" }])),
