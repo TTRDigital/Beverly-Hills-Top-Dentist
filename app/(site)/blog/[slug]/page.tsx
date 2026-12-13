@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCategories, getPosts, getServices, getSiteSettings } from "@/lib/content";
+import { getCategories, getPageAddition, getPosts, getServices, getSiteSettings } from "@/lib/content";
+import { applyAdditionToPost } from "@/lib/content-page";
 import type { Service, ServiceCategory } from "@/lib/types";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, faqPageSchema, postSchema } from "@/lib/schema";
@@ -27,9 +28,11 @@ export async function generateStaticParams() {
   return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: "_none" }];
 }
 
+/** The post with its TTR OS page addition, if one is published (lib/content-page.ts, TTR-3983): none changes nothing. */
 async function load(params: Props["params"]) {
   const { slug } = await params;
-  return (await getPosts()).find((p) => p.slug === slug) ?? null;
+  const post = (await getPosts()).find((p) => p.slug === slug);
+  return post ? applyAdditionToPost(post, await getPageAddition(`/blog/${post.slug}/`)) : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

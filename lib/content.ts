@@ -14,6 +14,7 @@ import {
 import { addedServiceItems, addedServiceLinks, fallbackCategories, fallbackServices, fallbackServicesHub } from "@/lib/data/services";
 import { fallbackAreaPages, fallbackAreasHub } from "@/lib/data/areas";
 import { bodyItems, cleanSlug } from "@/lib/seo-page";
+import { additionPath, asAddition, PAGE_ADDITION_QUERY, type PageAdditionDoc } from "@/lib/content-page";
 import { siteUrl } from "@/lib/site";
 import type {
   AboutContent,
@@ -393,6 +394,18 @@ export const getSeoPages = cache(async (): Promise<SeoPage[]> => {
       modified: p.seo?.modifiedTime || p._updatedAt || null,
     }];
   });
+});
+
+/* ---------- Page additions from TTR OS (TTR-3983) ---------- */
+
+/**
+ * The addition TTR OS saved for the page at `path` (lib/content-page.ts), or null. Published only, cached and refreshed by the
+ * publish webhook like every other read; in a signed TTR OS preview the drafts are read (lib/sanity/fetch.ts), so a draft
+ * addition shows there on the built-in pages too. No addition: the page shows its own copy, unchanged.
+ */
+export const getPageAddition = cache(async (path: string): Promise<PageAdditionDoc | null> => {
+  const p = additionPath(path);
+  return asAddition(await sanityFetch<unknown>(PAGE_ADDITION_QUERY, { path: p }, ["pageAddition"]));
 });
 
 /* ---------- Page singletons ---------- */

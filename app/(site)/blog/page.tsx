@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getPosts, getSiteSettings } from "@/lib/content";
+import { getPageAddition, getPosts, getSiteSettings } from "@/lib/content";
+import { additionH1, applyOpeningText, sectionParas } from "@/lib/content-page";
 import { breadcrumbSchema } from "@/lib/schema";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { AUTHORS, CATEGORIES, DEFAULT_AUTHOR } from "@/lib/data/blog";
 import { PhoneIcon } from "@/components/ui/Icons";
 import { PostCard } from "@/components/blog/PostCard";
 import { btnOnDark, card, chip, chipActive } from "@/components/blog/styles";
+import { Inline } from "@/components/ui/RichText";
+import { AddedSections } from "@/components/blog/AddedSections";
 
 const css = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -26,9 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
  * Top to bottom: a hero band with the heading, one line about the author and the author strip; category chips that jump
  * to each group (plain anchors, no JavaScript); the posts as cards in a grid, grouped by category; a "Have a question?"
  * band with the primary button. The hero text fades and rises on load; the cards reveal as they scroll into view.
+ * The H1 and the line under it are written here; a published TTR OS page addition for /blog/ (lib/content-page.ts, TTR-3983) can
+ * change them and add sections before the closing band. None published: the page is exactly as written here.
  */
 export default async function BlogPage() {
-  const [posts, settings] = await Promise.all([getPosts(), getSiteSettings()]);
+  const [posts, settings, add] = await Promise.all([getPosts(), getSiteSettings(), getPageAddition("/blog/")]);
   const author = AUTHORS[DEFAULT_AUTHOR];
   const groups = CATEGORIES.map((c) => ({ ...c, posts: posts.filter((p) => (p.category || "cosmetic") === c.key) })).filter((g) => g.posts.length);
   return (
@@ -41,10 +46,10 @@ export default async function BlogPage() {
             Blog
           </p>
           <h1 className="post-rise mt-3 max-w-[760px] text-[2rem] font-semibold leading-[1.1] text-ink sm:text-[2.5rem] lg:text-[2.875rem]" style={css(1)}>
-            Dental health, explained by Dr. Nushin Shir
+            {additionH1("Dental health, explained by Dr. Nushin Shir", add)}
           </h1>
           <p className="post-rise mt-5 max-w-[620px] text-lg leading-[1.6] text-body" style={css(2)}>
-            Plain answers to the questions patients ask us in Beverly Hills, written by the dentist who treats them.
+            <Inline text={applyOpeningText("Plain answers to the questions patients ask us in Beverly Hills, written by the dentist who treats them.", add)} />
           </p>
           <div className={`post-rise mt-8 inline-flex max-w-full items-center gap-4 bg-white/85 p-3 pr-5 ring-1 ring-black/5 ${card}`} style={css(3)}>
             <Image src={author.image.src} alt={author.image.alt} width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover object-top" />
@@ -114,6 +119,8 @@ export default async function BlogPage() {
           </div>
         </div>
       </section>
+
+      <AddedSections sections={sectionParas(add?.sections)} />
 
       <section aria-labelledby="ask-title" className="bg-brand py-14 text-white">
         <div className="container-box flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
