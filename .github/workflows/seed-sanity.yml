@@ -2,6 +2,11 @@
 # so /cms starts full. Run it from the browser: Actions > "Load content into
 # Sanity" > Run workflow. Nothing to install or run on a computer.
 #
+# The default is dry-run: it writes nothing and lists the exact ids drafts-only
+# would create. TTR OS starts this workflow only in drafts-only mode, which
+# creates drafts and never publishes. The 11 documents held back on Dec 13
+# (lib/seed-plan.ts HELD_BACK) are skipped in every mode.
+#
 # Needs the repository secret SANITY_WRITE_TOKEN (Settings > Secrets and
 # variables > Actions): an Editor token from sanity.io/manage > project >
 # API > Tokens. Delete or rotate the token once the content is loaded.
@@ -11,10 +16,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "add-missing: only create what is not in Sanity yet. overwrite: replace everything with the built-in content. dry-run: check only, write nothing."
+        description: "dry-run: write nothing, list what drafts-only would create. drafts-only: create drafts only where neither the document nor its draft exists; never publishes. add-missing: publish only what is not in Sanity yet as a document or a draft. overwrite: replace everything with the built-in content."
         type: choice
-        options: [add-missing, overwrite, dry-run]
-        default: add-missing
+        options: [dry-run, drafts-only, add-missing, overwrite]
+        default: dry-run
       only:
         description: "Optional: only documents whose ID starts with these, comma-separated (e.g. areasPage,areaPage-). Empty = everything."
         type: string
@@ -43,12 +48,14 @@ jobs:
           MODE: ${{ inputs.mode }}
           ONLY: ${{ inputs.only }}
         run: |
+          MODE="${MODE:-dry-run}"
           if [ -z "$SANITY_WRITE_TOKEN" ] && [ "$MODE" != "dry-run" ]; then
             echo "::error::Add the SANITY_WRITE_TOKEN secret first (Settings > Secrets and variables > Actions)."
             exit 1
           fi
           case "$MODE" in
             overwrite) npm run seed -- --force ${ONLY:+--only=$ONLY} ;;
-            dry-run) npm run seed -- --dry-run ${ONLY:+--only=$ONLY} ;;
-            *) npm run seed -- ${ONLY:+--only=$ONLY} ;;
+            drafts-only) npm run seed -- --drafts-only ${ONLY:+--only=$ONLY} ;;
+            add-missing) npm run seed -- ${ONLY:+--only=$ONLY} ;;
+            *) npm run seed -- --dry-run ${ONLY:+--only=$ONLY} ;;
           esac
