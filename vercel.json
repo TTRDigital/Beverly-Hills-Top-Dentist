@@ -2274,6 +2274,16 @@
       "source": "/cosmetic-dentistry.php/",
       "destination": "/services/cosmetic-dentistry/",
       "permanent": true
+    },
+    {
+      "source": "/composite-fillings-culver-city",
+      "destination": "/services/restorative-dentistry/dental-fillings/",
+      "permanent": true
+    },
+    {
+      "source": "/composite-fillings-culver-city/",
+      "destination": "/services/restorative-dentistry/dental-fillings/",
+      "permanent": true
     }
   ],
   "headers": [
