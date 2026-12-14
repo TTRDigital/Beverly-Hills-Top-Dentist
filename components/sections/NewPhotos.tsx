@@ -1,41 +1,17 @@
-import Image from "next/image";
+import type { Img } from "@/lib/types";
 import { images } from "@/lib/data/images";
 
 /*
- * The new photos Dr. Shir sent (TTR-3434, Dec 1). Kia, Dec 3: use them on the pages TTR OS writes (this replaces the Nov 30 "no photos" rule for those pages). Not on the homepage: Kia, Dec 3, "don't touch the home page". Real photos of the practice only. No names are written under a photo, because the people in it are not
- * named in the photo files; the captions say only what the photo shows.
+ * Photos for the pages TTR OS writes (seoPage). Real photos of the practice only.
+ * - Beside the text: the new photos Dr. Shir sent (TTR-3434, Dec 1; Kia, Dec 3: use them on these pages). Not on the homepage:
+ *   Kia, Dec 3, "don't touch the home page".
+ * - Full-width bands: the office photos of the homepage's "Thirty Years" slideshow, landscape ones first (TTR-4316).
+ * lib/seo-page-layout.ts rotates both lists from each page's address, so neighbouring pages show different photos in each spot.
  */
-const TREATMENT = [images.newTreatmentA, images.newTreatmentD, images.newTreatmentB] as const;
+// Treatment A and D are similar scenes, so they are never next to each other in the rotation.
+export const PAGE_PHOTOS: Img[] = [images.newTreatmentA, images.newTeamGroup, images.newTreatmentD, images.newTreatmentB];
 
-/** A small stable number from a page's address, so each page picks different treatment photos but a page always shows the same ones. */
-function pick(slug: string): number {
-  let h = 0;
-  for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return h % TREATMENT.length;
-}
+export const PAGE_BANDS: Img[] = [images.hallwayWide2, images.cosmeticDentistrySign, images.hallwayRoundTable, images.receptionDesk, images.hallwayFlowers, images.imagingArea];
 
-/** A TTR OS page: the team photo under the opening answer. */
-export function PageTeamPhoto() {
-  return (
-    <figure className="mt-10 overflow-hidden rounded-[10px] md:mt-12">
-      <div className="relative aspect-[4/3] w-full">
-        <Image src={images.newTeamGroup.src} alt={images.newTeamGroup.alt} fill sizes="(min-width: 768px) 720px, 100vw" className="object-cover object-top" />
-      </div>
-      <figcaption className="bg-paper px-4 py-3 text-[15px] text-body">The team at Beverly Hills Dental Arts Studio.</figcaption>
-    </figure>
-  );
-}
-
-/** A TTR OS page: two treatment photos side by side, different on each page. */
-export function PageTreatmentPhotos({ slug }: { slug: string }) {
-  const n = pick(slug), two = [TREATMENT[n], TREATMENT[(n + 1) % TREATMENT.length]];
-  return (
-    <ul className="mt-12 grid grid-cols-2 gap-3 md:mt-14 md:gap-4">
-      {two.map((img) => (
-        <li key={img.src} className="relative aspect-[3/4] overflow-hidden rounded-[10px]">
-          <Image src={img.src} alt={img.alt} fill sizes="(min-width: 768px) 350px, 50vw" className="object-cover" />
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** The team photo keeps the caption it had on these pages before (TTR-3434); the treatment photos have none. */
+export const photoCaption = (img: Img) => (img.src === images.newTeamGroup.src ? "The team at Beverly Hills Dental Arts Studio." : undefined);
