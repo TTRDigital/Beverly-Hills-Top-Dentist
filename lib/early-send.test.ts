@@ -117,6 +117,19 @@ test("an untouched form is not sent and counts from now", async () => {
   assert.equal(p.sent.length, 0);
 });
 
+test("getting ready twice sends nothing by itself, and a held press only once", async () => {
+  const p = page(), untouched = p.makeForm({ early: "" }, field({})), pressed = p.makeForm({ early: "" }, field({ value: "Pat" }));
+  p.ready(untouched);
+  p.ready(untouched);
+  await soon();
+  assert.equal(p.sent.length, 0);
+  p.press(pressed);
+  p.ready(pressed);
+  p.ready(pressed);
+  await soon();
+  assert.deepEqual(p.sent, ["Pat"]);
+});
+
 test("a box unticked just before the fields are entered again stays unticked", async () => {
   const p = page(), box = field({ type: "checkbox", value: "on", checked: true });
   const form = p.makeForm({ early: "" }, field({ value: "Pat" }), box);

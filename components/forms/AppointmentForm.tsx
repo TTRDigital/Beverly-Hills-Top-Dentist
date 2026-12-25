@@ -234,7 +234,7 @@ export function AppointmentForm({
         Sending your request. One moment, please.
       </p>
       <p role="alert" data-early-note="late" className="mt-4 hidden text-sm group-data-[early=late]/form:block">
-        Your request has not been sent yet. We are still trying. To reach us now, call{" "}
+        Your request has not been sent yet. Please call us at{" "}
         <a href={phoneHref} className="font-semibold underline">
           {phone}
         </a>

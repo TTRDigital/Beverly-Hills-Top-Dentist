@@ -28,7 +28,7 @@ let status = 204;
 beforeEach(() => {
   calls = [];
   status = 204;
-  Object.assign(process.env, { VERCEL_ENV: "production", GHL_WEBHOOK_URL: "https://hook.test/a" });
+  Object.assign(process.env, { VERCEL_ENV: "production", GHL_WEBHOOK_URL: "https://hook.test/a", OPENAI_ADS_CAPI_KEY: "left-over", NEXT_PUBLIC_CHATGPT_PIXEL: "left-over" }); // the last two: no longer read
   console.warn = console.error = () => {};
   globalThis.fetch = (async (url: string, init: RequestInit) => {
     calls.push({ host: new URL(url).host, body: String(init.body) });

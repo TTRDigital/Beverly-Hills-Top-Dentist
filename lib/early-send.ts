@@ -52,7 +52,7 @@ export function takeOver(form: HTMLFormElement): boolean {
         el.dispatchEvent(new Event("input", { bubbles: true }));
       }
     }
-    const held = !!form.dataset.early;
+    const held = form.dataset.early === "held" || form.dataset.early === "late"; // not "ready": React may run its effect twice
     form.dataset.early = "ready";
     delete w.__earlyForm;
     if (held) form.querySelector<HTMLButtonElement>("[type=submit]")!.click();
