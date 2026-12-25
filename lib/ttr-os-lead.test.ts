@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { sendLeadToTtrOs, type OsLead } from "./ttr-os-lead.ts";
+import { signature } from "./ttr-os-signed.ts";
 
 const LEAD: OsLead = { name: "Visitor Name", phone: "310-555-0100", email: "visitor@example.com", message: "A private note", pageUrl: "https://beverlyhillstopdentist.com/appointment/" };
 const realFetch = globalThis.fetch;
@@ -12,17 +13,21 @@ const realError = console.error;
 let calls = 0;
 let logs: string[] = [];
 
-/** TTR OS answers each attempt with the next status in the list (a thrown error for "net"). */
-function answer(...statuses: (number | "net")[]) {
-  globalThis.fetch = (async () => {
+let sent: RequestInit[] = [];
+/** TTR OS answers each attempt with the next status in the list (a thrown error for "net"; [status, json] for a JSON answer). */
+function answer(...statuses: (number | "net" | [number, Record<string, unknown>])[]) {
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent.push(init);
     const s = statuses[Math.min(calls++, statuses.length - 1)];
     if (s === "net") throw new TypeError("fetch failed");
+    if (Array.isArray(s)) return new Response(JSON.stringify(s[1]), { status: s[0] });
     return new Response(null, { status: s });
   }) as typeof fetch;
 }
 
 beforeEach(() => {
   calls = 0;
+  sent = [];
   logs = [];
   console.error = (...args: unknown[]) => void logs.push(args.map(String).join(" "));
 });
@@ -73,5 +78,41 @@ describe("sendLeadToTtrOs", () => {
     assert.equal(calls, 2);
     assert.match(logs[0], /could not be reached at \/api\/site\/form/);
     noVisitorData();
+  });
+});
+
+describe("sendLeadToTtrOs, signed with the form secret (TTR-4129)", () => {
+  const SECRET = "d".repeat(64);
+  const env = { TTR_FORM_SECRET: SECRET };
+  it("is signed over the exact body, with the visitor's address, and ok=true is delivered", async () => {
+    answer([200, { ok: true, outcome: "lead", reason: null }]);
+    assert.equal(await sendLeadToTtrOs({ ...LEAD, ip: "203.0.113.9" }, env), true);
+    const h = sent[0].headers as Record<string, string>;
+    assert.equal(h["x-ttr-signature"], signature(String(sent[0].body), SECRET));
+    const body = new URLSearchParams(String(sent[0].body));
+    assert.equal(body.get("ttr_ip"), "203.0.113.9");
+    assert.equal(body.get("f_phone"), LEAD.phone);
+    assert.deepEqual(logs, []);
+  });
+  it("a refusal (ok=false) is not delivered, not retried, and logged with the reason only", async () => {
+    answer([200, { ok: false, outcome: "refused", reason: "rate_limit" }]);
+    assert.equal(await sendLeadToTtrOs(LEAD, env), false);
+    assert.equal(calls, 1);
+    assert.match(logs[0], /answered 200 \(outcome refused, reason rate_limit\) for \/api\/site\/form/);
+    noVisitorData();
+  });
+  it("a signature TTR OS can't check (401) is not delivered", async () => {
+    answer([401, { ok: false, outcome: "refused", reason: "signature" }]);
+    assert.equal(await sendLeadToTtrOs(LEAD, env), false);
+    assert.equal(calls, 1);
+  });
+  it("an empty 204 is not delivered when signed", async () => {
+    answer(204);
+    assert.equal(await sendLeadToTtrOs(LEAD, env), false);
+  });
+  it("without the secret the send carries no signature", async () => {
+    answer(204);
+    assert.equal(await sendLeadToTtrOs(LEAD, {}), true);
+    assert.equal((sent[0].headers as Record<string, string>)["x-ttr-signature"], undefined);
   });
 });

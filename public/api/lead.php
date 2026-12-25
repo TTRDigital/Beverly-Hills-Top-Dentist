@@ -84,7 +84,8 @@ $trapFilled = text($in, 'website_url', 200) !== '';
 $elapsed = is_int($in['elapsed_ms'] ?? null) ? $in['elapsed_ms'] : null;
 $tooFast = $elapsed !== null && $elapsed < 2500; // MIN_FILL_MS in lib/lead-options.ts
 if ($trapFilled && $tooFast) {
-    reply(200, ['ok' => true]);
+    // It could still be a person, so the answer is an error, never ok: a second press goes through.
+    reply(400, ['ok' => false, 'error' => 'Not sent. Please try again, or call us instead.']);
 }
 $spamCheck = $trapFilled ? 'suspect: hidden field filled' : ($tooFast ? "suspect: sent in {$elapsed} ms" : 'ok');
 

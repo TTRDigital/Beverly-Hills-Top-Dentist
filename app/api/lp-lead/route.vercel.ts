@@ -3,10 +3,9 @@
  * GoHighLevel inbound webhook), with the landing page's rules: name, phone and a short comment required (Nov 5, 2026), email optional, and the page key plus campaign details kept as hidden fields in the internal lead record.
  */
 import { deliverLead, isSandbox } from "@/lib/ghl";
-import { MIN_FILL_MS } from "@/lib/lead-options";
+import { leadSource, MIN_FILL_MS } from "@/lib/lead-options";
 import { sendLeadToTtrOs } from "@/lib/ttr-os-lead";
 import { after } from "next/server";
-import { VISITOR_COOKIE, cookieOf, leadSource, sendLeadEvent } from "@/lib/ads-capi";
 import { sendLeadAlerts } from "@/lib/lead-alerts";
 
 type In = Record<string, unknown>;
@@ -59,11 +58,11 @@ export async function POST(request: Request) {
   const trapFilled = text(input, "website_url", 200) !== "";
   const elapsed = Number.isInteger(input.elapsed_ms) ? (input.elapsed_ms as number) : null;
   const tooFast = elapsed !== null && elapsed < MIN_FILL_MS;
-  // A bot: the page shows its usual thank-you, but nothing is saved, alerted or counted (delivered:false keeps the browser from firing lead_created).
-  if (trapFilled && tooFast) return reply(200, { ok: true, delivered: false });
+  // Very likely a bot, so nothing is sent. It could still be a person (autofill and a quick press), so the answer is an error, never ok: a second press goes through.
+  if (trapFilled && tooFast) return reply(400, { ok: false, error: "Not sent. Please try again, or call us instead." });
   const spamCheck = trapFilled ? "suspect: hidden field filled" : tooFast ? `suspect: sent in ${elapsed} ms` : "ok";
 
-  // Previews, localhost and test builds: the form works and says thank you, but nothing real is sent (no CRM, TTR OS, alert or ad event).
+  // Previews, localhost and test builds: the form works and says thank you, but nothing real is sent (no CRM, TTR OS or alert).
   if (isSandbox()) {
     console.warn("[lead] not production: the request was accepted and nothing was sent");
     return reply(200, { ok: true, delivered: true, sandbox: true });
@@ -106,23 +105,6 @@ export async function POST(request: Request) {
     name, phone: phoneIn, email, comment, page: PAGE_LABEL[pageKey], pageUrl: text(input, "page_url", 1000),
     utmSource: hid.utm_source, utmMedium: hid.utm_medium, utmCampaign: hid.utm_campaign, campaign: hid.campaign, adGroup: hid.ad_group, spamCheck,
   }));
-  if (ghl || os) {
-    // The same lead_created event goes to OpenAI from the server, with the id the browser used (counted once). Skipped without the key,
-    // for test leads and for Global Privacy Control; a failure is logged and never changes the visitor's answer.
-    const eventId = text(input, "event_id", 100), leadId = text(input, "lead_id", 80);
-    if (/^[A-Za-z0-9_-]{8,100}$/.test(eventId) && /^[A-Za-z0-9_-]{8,80}$/.test(leadId)) {
-      const cookies = request.headers.get("cookie");
-      const hdr = (k: string) => request.headers.get(k) ?? "";
-      after(async () => {
-        await sendLeadEvent({
-          eventId, leadId, name: name, email: email, phone: phoneIn, sourceUrl: text(input, "page_url", 1000) || "https://beverlyhillstopdentist.com/",
-          ip: hdr("x-forwarded-for").split(",")[0].trim(), userAgent: hdr("user-agent"),
-          oppref: text(input, "oppref", 300) || cookieOf(cookies, "__oppref"), obref: cookieOf(cookies, "__obref"), gpc: hdr("sec-gpc") === "1",
-          visitorId: cookieOf(cookies, VISITOR_COOKIE),
-        });
-      });
-    }
-    return reply(200, { ok: true, delivered: true });
-  }
+  if (ghl || os) return reply(200, { ok: true, delivered: true });
   return reply(502, { ok: false, error: "We could not send your request. Please call us instead." });
 }
