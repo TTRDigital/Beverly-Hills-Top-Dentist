@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ATTRIBUTION_STORAGE_KEY, attributionKeys } from "@/lib/lead-options";
-import { newLeadIds, oppref, trackLead, wasKept } from "@/lib/ads-tracking";
+import { newLeadIds, trackLead } from "@/lib/ads-tracking";
+import { takeOver } from "@/lib/early-send";
 
 type Field = "full_name" | "email" | "phone" | "comment";
 type Values = Record<Field, string>;
@@ -20,7 +21,11 @@ const validators: Record<Field, (v: string) => string | undefined> = {
 };
 
 const empty: Values = { full_name: "", email: "", phone: "", comment: "" };
+const LEAD_ENDPOINT = process.env.NEXT_PUBLIC_LEAD_ENDPOINT ?? "/api/lead.php";
 const LABELS: Record<Field, string> = { full_name: "Full Name", email: "Email Address", phone: "Phone Number", comment: "Comment" };
+
+/** An answer above the button can be off the screen, after "Go" on a phone's keyboard. As a ref it runs once, when the note appears. */
+const showNote = (note: HTMLElement | null) => note?.scrollIntoView({ block: "center" });
 
 /**
  * Appointment request form (Full Name, Email Address, Phone Number, Comment),
@@ -59,7 +64,7 @@ export function AppointmentForm({
   const [summary, setSummary] = useState("");
 
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = formRef.current && takeOver(formRef.current) ? Math.round(performance.timeOrigin) : Date.now();
   }, []);
 
   const required: Field[] = ["full_name", "email", "phone"];
@@ -103,7 +108,7 @@ export function AppointmentForm({
     const honeypot = (formRef.current?.elements.namedItem("website_url") as HTMLInputElement | null)?.value ?? "";
 
     try {
-      const res = await fetch(process.env.NEXT_PUBLIC_LEAD_ENDPOINT ?? "/api/lead.php", {
+      const res = await fetch(LEAD_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -115,15 +120,15 @@ export function AppointmentForm({
           landing_page: attribution.landing_page ?? "",
           referrer: attribution.referrer ?? document.referrer,
           ...Object.fromEntries(attributionKeys.map((k) => [k, attribution[k] ?? ""])),
-          oppref: attribution.oppref || oppref(), lead_id: ids.leadId, event_id: ids.eventId,
+          lead_id: ids.leadId,
+          event_id: ids.eventId,
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      // One generate_lead (GA4) and one ChatGPT Ads lead_created per accepted request, with hashed details and the event id the server also uses.
-      const answer: unknown = await res.json().catch(() => null);
-      if (!leadSent.current && wasKept(answer)) {
+      // One generate_lead (GA4) per accepted request.
+      if (!leadSent.current) {
         leadSent.current = true;
-        await trackLead({ form: variant === "area" ? "area" : "appointment", page: trackPage, email: String(values.email ?? ""), phone: String(values.phone ?? ""), leadId: ids.leadId, eventId: ids.eventId });
+        trackLead({ form: variant === "area" ? "area" : "appointment", page: trackPage });
       }
       router.push("/thank-you/");
     } catch {
@@ -153,7 +158,7 @@ export function AppointmentForm({
   });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate aria-label="Request an appointment" className="text-white">
+    <form ref={formRef} data-early="" method="post" action={LEAD_ENDPOINT} onSubmit={onSubmit} noValidate aria-label="Request an appointment" className="group/form text-white">
       <p role="alert" aria-live="assertive" className={summary ? "mb-4 text-sm font-semibold text-[#ffb3b3]" : "sr-only"}>
         {summary}
       </p>
@@ -215,7 +220,7 @@ export function AppointmentForm({
       </div>
 
       {status === "error" ? (
-        <p role="alert" className="mt-4 text-sm text-[#ffb3b3]">
+        <p ref={showNote} role="alert" className="mt-4 text-sm text-[#ffb3b3]">
           Something went wrong sending your request. Please try again, or call us at{" "}
           <a href={phoneHref} className="font-semibold underline">
             {phone}
@@ -223,6 +228,22 @@ export function AppointmentForm({
           .
         </p>
       ) : null}
+
+      {/* For a press before the page is ready (lib/early-send.ts). */}
+      <p role="alert" data-early-note="held" className="mt-4 hidden text-sm group-data-[early=held]/form:block">
+        Sending your request. One moment, please.
+      </p>
+      <p role="alert" data-early-note="late" className="mt-4 hidden text-sm group-data-[early=late]/form:block">
+        Your request has not been sent yet. We are still trying. To reach us now, call{" "}
+        <a href={phoneHref} className="font-semibold underline">
+          {phone}
+        </a>
+        .
+      </p>
+      <noscript>
+        <style>{"form [type=submit]{display:none}"}</style>
+        <p className="mt-4 text-sm">This form needs JavaScript, which is off in your browser. Please call us at {phone}.</p>
+      </noscript>
 
       <button
         type="submit"

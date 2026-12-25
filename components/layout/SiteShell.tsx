@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { preconnect } from "react-dom";
 import { getAreasHub, getSiteSettings, getTeam, getTestimonials } from "@/lib/content";
 import { businessSchema } from "@/lib/schema";
+import { holdEarlySend } from "@/lib/early-send";
 import { revealScript } from "@/lib/reveal-script";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Header } from "@/components/layout/Header";
@@ -22,6 +23,8 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   preconnect("https://cdn.sanity.io");
   return (
     <>
+      {/* First, so it is there before the appointment form is. */}
+      <script dangerouslySetInnerHTML={{ __html: holdEarlySend }} />
       <JsonLd data={businessSchema(settings, team, testimonials)} />
       <a href="#main" className="sr-only z-[100] rounded bg-brand px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content

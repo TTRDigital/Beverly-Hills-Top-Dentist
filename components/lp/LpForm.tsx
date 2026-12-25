@@ -3,13 +3,16 @@
 import { useId, useRef, useState } from "react";
 import { ATTRIBUTION_STORAGE_KEY } from "@/lib/lead-options";
 import { PRACTICE } from "@/lib/lp-pages";
-import { newLeadIds, oppref, trackLead, wasKept } from "@/lib/ads-tracking";
+import { newLeadIds, trackLead } from "@/lib/ads-tracking";
 
 type Errors = Partial<Record<"full_name" | "phone" | "email" | "comment" | "consent" | "form", string>>;
 const URL_KEYS = ["campaign", "ad_group", "ad_id", "oppref", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const;
 
+/** An answer above the button can be off the screen, after "Go" on a phone's keyboard. As a ref it runs once, when the note appears. */
+const showNote = (note: HTMLElement | null) => note?.scrollIntoView({ block: "center" });
+
 /**
- * Short request form for the ChatGPT Ads landing pages. Name and phone are required; email and the comment are optional (Nov 9, 2026; the comment was required from Nov 5 to Nov 9). The comment goes only to the practice's lead record, never to the ads platform. The lead_created ad event goes out once, only after the server accepted the request, and carries no
+ * Short request form for the ChatGPT Ads landing pages. Name and phone are required; email and the comment are optional (Nov 9, 2026; the comment was required from Nov 5 to Nov 9). One generate_lead goes to Google Analytics, only after the server accepted the request, and carries no
  * form data. Campaign details travel as hidden fields in the internal lead record.
  */
 export function LpForm({ pageKey, title, button, note, id }: { pageKey: string; title: string; button: string; note: string; id?: string }) {
@@ -47,7 +50,6 @@ export function LpForm({ pageKey, title, button, note, id }: { pageKey: string; 
     const params = new URLSearchParams(window.location.search);
     const hidden: Record<string, string> = {};
     for (const k of URL_KEYS) hidden[k] = (params.get(k) || stored[k] || "").slice(0, 300);
-    if (!hidden.oppref) hidden.oppref = oppref().slice(0, 300);
     const ids = newLeadIds();
 
     try {
@@ -63,11 +65,9 @@ export function LpForm({ pageKey, title, button, note, id }: { pageKey: string; 
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      const answer: unknown = await res.json().catch(() => null);
-      // One lead_created per request the server kept: never for a request it dropped (a bot), never twice.
-      if (!leadSent.current && wasKept(answer)) {
+      if (!leadSent.current) {
         leadSent.current = true;
-        await trackLead({ form: "landing_page", page: pageKey, email: v("email"), phone: v("phone"), fullName: v("full_name"), leadId: ids.leadId, eventId: ids.eventId });
+        trackLead({ form: "landing_page", page: pageKey });
       }
       setStatus("sent");
     } catch {
@@ -93,7 +93,7 @@ export function LpForm({ pageKey, title, button, note, id }: { pageKey: string; 
   const err = (k: keyof Errors) => (errors[k] ? <p id={`${uid}-${k}-err`} role="alert" className="mt-1 text-sm font-medium text-[#b42318]">{errors[k]}</p> : null);
 
   return (
-    <form id={id} ref={formRef} onSubmit={onSubmit} onFocus={() => { if (!startedAt.current) startedAt.current = Date.now(); }} noValidate className="rounded-[6px] bg-white p-5 text-body shadow-menu sm:p-6">
+    <form id={id} ref={formRef} method="post" action="/api/lp-lead/" onSubmit={onSubmit} onFocus={() => { if (!startedAt.current) startedAt.current = Date.now(); }} noValidate className="rounded-[6px] bg-white p-5 text-body shadow-menu sm:p-6">
       <h2 className="text-h3 font-bold text-ink">{title}</h2>
       <div className="mt-4 space-y-3.5">
         <div>
@@ -127,7 +127,7 @@ export function LpForm({ pageKey, title, button, note, id }: { pageKey: string; 
           {err("consent")}
         </div>
       </div>
-      {errors.form ? <p role="alert" className="mt-3 text-sm font-medium text-[#b42318]">{errors.form}</p> : null}
+      {errors.form ? <p ref={showNote} role="alert" className="mt-3 text-sm font-medium text-[#b42318]">{errors.form}</p> : null}
       <button type="submit" disabled={status === "sending"} className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center rounded-[3px] bg-brand px-6 text-[16px] font-bold text-white transition-colors hover:bg-brand-2 disabled:cursor-wait disabled:opacity-70">
         {status === "sending" ? "Sending..." : button}
       </button>
