@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { RequestButton, RequestModal } from "@/components/lp/RequestModal";
-import { BAND, BIO, DEFAULT_OFFERS, finePrint, LP_PAGES, OFFERS, PILLARS, PRACTICE, STRIP, TECH, TECH_INTRO, WORK } from "@/lib/lp-pages";
+import { ShowUntil } from "@/components/lp/ShowUntil";
+import { BAND, BIO, DEFAULT_OFFERS, finePrint, LP_PAGES, OFFERS, OFFERS_END, PILLARS, PRACTICE, STRIP, TECH, TECH_INTRO, WORK } from "@/lib/lp-pages";
 import { getLpPage } from "@/lib/lp-content";
 import { HeroVideo } from "@/components/sections/HeroVideo";
 
@@ -28,7 +29,7 @@ export default async function LandingPage({ params }: { params: Promise<{ slug: 
   const p = await getLpPage((await params).slug);
   if (!p) notFound();
   const call = p.primary.target === "call";
-  const offerKeys = p.offers ?? DEFAULT_OFFERS;
+  const offerKeys = new Date() > OFFERS_END ? [] : p.offers ?? DEFAULT_OFFERS;
   const offers = offerKeys.map((k) => OFFERS[k]);
   const fine = finePrint(offerKeys);
   const requestLabel = call ? "Request a Callback" : p.primary.label;
@@ -63,9 +64,9 @@ export default async function LandingPage({ params }: { params: Promise<{ slug: 
             <h1 className="lp-rise text-[38px] font-semibold leading-[1.08] text-white sm:text-[56px]">{p.headline}</h1>
             <p className="lp-rise lp-rise-2 mt-5 max-w-[580px] text-[18px] leading-relaxed text-white/90 sm:text-[20px]">{p.support}</p>
             <div className="lp-rise lp-rise-3 mt-8 flex flex-col gap-3 sm:flex-row">{actions("hero", true)}</div>
-            {/* New patient specials: under the actions, so the Call button stays where it was */}
+            {/* New patient specials: under the actions, so the Call button stays where it was. A page built before OFFERS_END hides them after it. */}
             {offers.length ? (
-            <div className="lp-rise lp-rise-3 mt-5 max-w-[520px] rounded-[6px] bg-white/95 px-5 py-4 text-ink shadow-[0_6px_24px_rgb(0_0_0/0.25)]">
+            <ShowUntil end={OFFERS_END.getTime()} className="lp-rise lp-rise-3 mt-5 max-w-[520px] rounded-[6px] bg-white/95 px-5 py-4 text-ink shadow-[0_6px_24px_rgb(0_0_0/0.25)]">
               <p className="text-[13px] font-bold uppercase tracking-[0.12em] text-brand">New patient {offers.length > 1 ? "specials" : "special"}</p>
               <ul className="mt-2 space-y-1">
                 {offers.map((o) => (
@@ -73,7 +74,7 @@ export default async function LandingPage({ params }: { params: Promise<{ slug: 
                 ))}
               </ul>
               <p className="mt-2 text-[13px] leading-snug text-body">{fine}</p>
-            </div>
+            </ShowUntil>
             ) : null}
             {p.availability ? <p className="mt-4 max-w-[520px] text-[14px] leading-snug text-white/80">{p.availability}</p> : null}
           </div>

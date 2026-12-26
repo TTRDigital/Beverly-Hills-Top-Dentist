@@ -57,10 +57,17 @@ export const OFFERS: Record<OfferKey, { amount: string; text: string; aside?: st
   invisalignConsult: { amount: "Free", text: "Invisalign consultation" },
 };
 export const DEFAULT_OFFERS: OfferKey[] = ["cleaning", "treatment"];
+/**
+ * The last moment of the offers' last day, in Pacific time (-08:00 in winter, -07:00 from mid-March to early November). After it, the offer
+ * card hides by itself. If the practice extends the offers, change only this: the small print shows the same day.
+ */
+export const OFFERS_END = new Date("2026-12-31T23:59:59-08:00");
 
 /** The small print under the offer card. Pages with the two choices say to choose one. */
-export const finePrint = (keys: OfferKey[]) =>
-  keys.includes("cleaning") && keys.includes("treatment") ? "New patients only. Choose one offer. Offers can't be combined. Ends Dec 31, 2026." : "New patients only. Offers can't be combined. Ends Dec 31, 2026.";
+export const finePrint = (keys: OfferKey[]) => {
+  const lastDay = OFFERS_END.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" });
+  return `New patients only. ${keys.includes("cleaning") && keys.includes("treatment") ? "Choose one offer. " : ""}Offers can't be combined. Ends ${lastDay}.`;
+};
 
 /* Shared building blocks, from the practice's homepage and About page. */
 export const STRIP = ["Over 30 years of experience", "In-office 3D imaging", "Ozone therapy and soft-tissue lasers"];
