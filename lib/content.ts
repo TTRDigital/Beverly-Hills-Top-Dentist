@@ -15,6 +15,7 @@ import { addedServiceItems, addedServiceLinks, fallbackCategories, fallbackServi
 import { fallbackAreaPages, fallbackAreasHub } from "@/lib/data/areas";
 import { bodyItems, cleanSlug } from "@/lib/seo-page";
 import { additionPath, asAddition, PAGE_ADDITION_QUERY, type PageAdditionDoc } from "@/lib/content-page";
+import { mendDescription, mendMapsLink, mendWords } from "@/lib/mends";
 import { siteUrl } from "@/lib/site";
 import type {
   AboutContent,
@@ -173,6 +174,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   // The blog is always in the top menu (Kia, Oct 23), even when the menu saved in Sanity was made before it existed.
   if (!s.menu.some((m) => m.href === "/blog/")) s.menu = [...s.menu, { label: "Blog", href: "/blog/" }];
   s.menu = withAddedMenuItems(s.menu);
+  if (s.mapsUrl) s.mapsUrl = mendMapsLink(s.mapsUrl);
+  s.social = s.social.map((x) => (x.href ? { ...x, href: mendMapsLink(x.href) } : x));
   // tel: link always follows the displayed phone number.
   const digits = s.phone.replace(/\D/g, "");
   return { ...s, phoneHref: `tel:+${digits.length === 10 ? `1${digits}` : digits}` };
@@ -191,7 +194,7 @@ export const getServices = cache(async (): Promise<Service[]> => {
     {},
     ["service", "serviceCategory", "faq"],
   );
-  return mergeBySlug(fallbackServices, cms, { ...blankPage, category: "", order: 99 });
+  return mergeBySlug(fallbackServices, cms, { ...blankPage, category: "", order: 99 }).map((s) => ({ ...s, seo: { ...s.seo, description: mendDescription(s.seo.description) } }));
 });
 
 async function hub(id: string, fallback: HubContent): Promise<HubContent> {
@@ -353,7 +356,7 @@ export const getPosts = cache(async (): Promise<Post[]> => {
     ...p,
     title: p.title ?? "",
     date: p.date || (_updatedAt ?? new Date().toISOString()).slice(0, 10),
-    body: bodyText(p.body),
+    body: bodyText(p.body).map(mendWords),
     seo: merge({ title: p.title ?? "", description: p.excerpt ?? "" }, p.seo),
   }));
   const slugs = new Set(published.map((p) => p.slug));
