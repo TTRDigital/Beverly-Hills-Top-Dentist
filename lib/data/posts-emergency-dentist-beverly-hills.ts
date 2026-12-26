@@ -16,6 +16,7 @@ export const emergencyDentistBeverlyHills: Post = {
     "A toothache, a broken tooth or a lost filling or crown? Call Beverly Hills Dental Arts Studio at 310.274.7005. Here is what happens when you call and what we can treat.",
   image: images.teamPhoto,
   cta: "If a tooth is hurting or something has broken, call us at 310.274.7005 and tell us what is going on.",
+  moreFromBlog: false,
   figures: [
     {
       beforeHeading: "How does the studio find the cause?",
