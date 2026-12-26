@@ -1,6 +1,7 @@
 /* Generated from the live WordPress site (text copied exactly). Edit in /cms; this file is the built-in fallback and seed source. */
 import type { HubContent, Service, ServiceCategory } from "../types";
 import { images } from "./images.ts";
+import { tmjTreatment } from "./services-tmj-treatment.ts";
 
 /**
  * Services added after the content was loaded into Sanity (TTR-910, Oct 26, 2026). They are listed here once and used by
@@ -23,6 +24,14 @@ export const addedServiceLinks: { category: string; title: string; body: string[
       "Guided Biofilm Therapy with EMS AIRFLOW: a disclosing dye shows the plaque, then air polishing, and ultrasonic instruments where needed, remove it."
     ],
     href: "/services/preventive-dentistry/biofilm-therapy/"
+  },
+  {
+    category: "restorative-dentistry",
+    title: "TMJ Treatment",
+    body: [
+      "Assessment and treatment for jaw pain, clicking and the headaches that come with it. Diagnosis first, then the most conservative treatment that addresses the cause."
+    ],
+    href: "/services/restorative-dentistry/tmj-treatment/"
   }
 ];
 
@@ -7472,5 +7481,6 @@ export const fallbackServices: Service[] = [
       title: "3D CT Scans - Beverly Hills Dental",
       description: "Cone beam imaging taken in this office. Bone measured in three dimensions, nerve position located, and root anatomy seen properly before treatment begins."
     }
-  }
+  },
+  tmjTreatment
 ];
