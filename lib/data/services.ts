@@ -3229,7 +3229,7 @@ export const fallbackServices: Service[] = [
     ],
     seo: {
       title: "Dental Bridges - Beverly Hills Dental",
-      description: "Replace one or more missing teeth with a fixed bridge, custom made and shaded to your own teeth. A non-surgical option, completed in a few weeks rather than a"
+      description: "Replace one or more missing teeth with a fixed bridge, custom made and shaded to your own teeth. A non-surgical option, completed in a few weeks."
     }
   },
   {

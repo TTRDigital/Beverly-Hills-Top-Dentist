@@ -110,7 +110,7 @@ export const fallbackSettings: Omit<SiteSettings, "phoneHref"> = {
   latitude: 34.0684016,
   longitude: -118.4050211,
   mapsUrl:
-    "https://www.google.com/maps/place/Beverly+Hills+Dental+Arts+Studio/@34.0684016,-118.4050211,15z/data=!4m6!3m5!1s0x80c2bb639f83cb85:0xfacde87966461c7f!8m2!3d34.0684016!4d-118.4050211",
+    "https://www.google.com/maps/place/Beverly+Hills+Dental+Arts+Studio/@34.0684016,-118.4050211,15z/data=!4m6!3m5!1s0x80c2bb639f83cb85:0xfacde87966461c7f!8m2!3d34.0684016!4d-118.4050211!16s%2Fg%2F11jy9j48sc",
   hoursLabel: "Working Hours:",
   hours: [
     { day: "Monday", value: "8:00 a.m. – 5:30 p.m.", opens: "08:00", closes: "17:30" },
@@ -126,7 +126,7 @@ export const fallbackSettings: Omit<SiteSettings, "phoneHref"> = {
     { network: "instagram", href: "https://www.instagram.com/beverlyhillsdentalartsstudio/" },
     {
       network: "google",
-      href: "https://www.google.com/maps/place/Beverly+Hills+Dental+Arts+Studio/@34.0684016,-118.4050211,15z/data=!4m6!3m5!1s0x80c2bb639f83cb85:0xfacde87966461c7f!8m2!3d34.0684016!4d-118.4050211",
+      href: "https://www.google.com/maps/place/Beverly+Hills+Dental+Arts+Studio/@34.0684016,-118.4050211,15z/data=!4m6!3m5!1s0x80c2bb639f83cb85:0xfacde87966461c7f!8m2!3d34.0684016!4d-118.4050211!16s%2Fg%2F11jy9j48sc",
     },
   ],
   headerCta: { label: "Schedule Appointment", href: "/appointment/" },
