@@ -183,6 +183,8 @@ export type Post = {
   blocks?: PostBlock[];
   /** One sentence for the call-to-action band in the middle of the article. */
   cta?: string;
+  /** Optional: false leaves out the "More from the blog" cards, whose photos come from the other posts. */
+  moreFromBlog?: boolean;
   seo: Seo;
 };
 

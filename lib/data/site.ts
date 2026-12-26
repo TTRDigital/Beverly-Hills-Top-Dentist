@@ -3,6 +3,7 @@ import type { BeforeAfterCase, Faq, MenuItem, Post, SiteSettings, TeamMember, Te
 import { images } from "./images.ts";
 import { nightGuardsCulverCity } from "./posts-night-guards-culver-city.ts";
 import { nightGuardsHollywood } from "./posts-night-guards-hollywood.ts";
+import { emergencyDentistBeverlyHills } from "./posts-emergency-dentist-beverly-hills.ts";
 
 /** Main menu, in the old site's order (Services has two levels of dropdowns). */
 export const fallbackMenu: MenuItem[] = [
@@ -535,4 +536,5 @@ export const fallbackPosts: Post[] = [
   },
   nightGuardsCulverCity,
   nightGuardsHollywood,
+  emergencyDentistBeverlyHills,
 ];

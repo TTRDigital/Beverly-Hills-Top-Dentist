@@ -143,7 +143,10 @@ function withAddedMenuItems(menu: MenuItem[]): MenuItem[] {
   );
 }
 
-/** Adds the category's new services to the accordion section that matches (the first one when no test is given). */
+/**
+ * Adds the category's new services to the accordion section that matches (the first one when no test is given). An item that
+ * already has the service's title, but no link, gets the link and keeps its own words.
+ */
 function withAddedItems(sections: Section[], category: string, matches: (s: Section) => boolean = () => true): Section[] {
   const add = addedServiceItems(category);
   if (!add.length) return sections;
@@ -151,8 +154,9 @@ function withAddedItems(sections: Section[], category: string, matches: (s: Sect
   if (at < 0) return sections;
   return sections.map((s, i) => {
     if (i !== at || s._type !== "accordionFeature") return s;
-    const missing = add.filter((a) => !s.items.some((it) => it.href === a.href));
-    return missing.length ? { ...s, items: [...s.items, ...missing] } : s;
+    const items = s.items.map((it) => (it.href ? it : { ...it, href: add.find((a) => a.title === it.title)?.href }));
+    const missing = add.filter((a) => !items.some((it) => it.href === a.href));
+    return { ...s, items: [...items, ...missing] };
   });
 }
 

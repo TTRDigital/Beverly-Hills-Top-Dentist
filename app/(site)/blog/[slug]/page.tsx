@@ -75,7 +75,7 @@ export default async function PostPage({ params }: Props) {
     .map((p) => relatedPage(p, categories, services))
     .filter((p): p is RelatedPage => !!p)
     .slice(0, 3);
-  const others = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const others = post.moreFromBlog === false ? [] : posts.filter((p) => p.slug !== post.slug).slice(0, 3);
   const cta = {
     text: post.cta || `Have a question about ${category ? category.name.toLowerCase() : "your teeth"}? Dr. Shir will go through your options with you at the first visit.`,
     phone: settings.phone,
