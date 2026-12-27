@@ -104,6 +104,10 @@ Same fields as the old form (Full Name, Email Address, Phone Number, Comment) pl
 
 `lib/content-page.ts` applies it (tests: `lib/content-page.test.ts`); `getPageAddition` in `lib/content.ts` reads it. Only a **published** addition is read on the live site (cached, refreshed on publish by `/api/revalidate` like the rest). A signed TTR OS preview (`/api/preview`) reads the drafts, so a draft addition shows there on these built-in pages. Until one is published, no page changes.
 
+## When to go to an emergency room (Dec 2026)
+
+In rare cases a dental infection closes the airway, so the pages on extractions, root canals and wisdom teeth say when to go to an emergency room. `lib/emergency-words.ts` adds the sentence to the exact old words as Sanity is read. A text in /cms that mentions an emergency room itself is shown as saved. Never soften it without the dentist.
+
 ## Editing in /cms
 
 - **Site settings:** name, phone, address, map link, hours, social links, header button, main menu (with both dropdown levels), logos, privacy policy link (not shown on the site at the moment).

@@ -14,6 +14,8 @@ import {
   sectionParas,
   type PageAdditionDoc,
 } from "./content-page.ts";
+import { fallbackServices } from "./data/services.ts";
+import { EMERGENCY_WORDS, withEmergencyWords } from "./emergency-words.ts";
 
 const post = {
   title: "Night Guards Hollywood",
@@ -103,6 +105,20 @@ describe("posts", () => {
     assert.equal(out.body.length, post.body.length + 2);
     assert.equal(post.body.length, 9, "the post itself is not changed");
   });
+});
+
+describe("when a swollen face is an emergency (lib/emergency-words.ts)", () => {
+  const item = (text: string) => ({ sections: [{ items: [{ title: "Swelling or Abscess", body: [text] }] }] });
+  it("says it where Sanity holds the old words, and keeps the words around them", () => {
+    const out = withEmergencyWords(item("This needs prompt attention. Antibiotics may settle the surrounding tissue temporarily but do not address the source."));
+    assert.match(out.sections[0].items[0].body[0], /^This needs prompt attention\. Antibiotics .* the source\. If you have swelling .* emergency room or call 911\. /);
+    for (const [old, now] of EMERGENCY_WORDS) assert.deepEqual(withEmergencyWords(item(old)), item(now));
+  });
+  it("leaves a text that mentions an emergency room, and any other text, as saved", () => {
+    for (const text of [...EMERGENCY_WORDS.map(([, now]) => now), "This needs prompt attention.", ""]) assert.equal(withEmergencyWords(text), text);
+    assert.equal(withEmergencyWords(null), null);
+  });
+  it("has none of the old words left in the built-in copy", () => assert.deepEqual(withEmergencyWords(fallbackServices), fallbackServices));
 });
 
 describe("addresses and query", () => {

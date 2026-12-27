@@ -2,6 +2,7 @@ import "server-only";
 
 import { apiVersion, dataset, projectId } from "@/sanity/env";
 import { isPreview } from "@/lib/preview";
+import { withEmergencyWords } from "@/lib/emergency-words";
 
 /**
  * Fetch published content from Sanity's API CDN.
@@ -43,7 +44,7 @@ export async function sanityFetch<T>(
       return null;
     }
     const json = (await res.json()) as { result?: T };
-    return json.result ?? null;
+    return withEmergencyWords(json.result ?? null);
   } catch (error) {
     console.warn("[sanity] fetch failed, using fallbacks", error);
     return null;
