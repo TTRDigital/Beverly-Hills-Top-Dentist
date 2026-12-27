@@ -1,0 +1,32 @@
+/**
+ * When a swollen face is an emergency. In rare cases a tooth infection closes the airway, so wherever a service page
+ * describes swelling or an abscess, it also says when to go to an emergency room. The sentence is the studio's own, from its page
+ * /dentist-near-malibu/.
+ *
+ * Text in Sanity wins over lib/data, so these exact old words are changed as Sanity is read (lib/sanity/fetch.ts). A text
+ * that already mentions an emergency room is shown as it was saved in /cms.
+ */
+const EMERGENCY =
+  "If you have swelling spreading into your face or neck, a fever, or trouble swallowing or breathing, go to an emergency room or call 911. Do not wait for a routine dental call.";
+
+/** The words in Sanity → the words shown. */
+export const EMERGENCY_WORDS: [string, string][] = [
+  // Tooth extractions: "Emergency Tooth Extractions" and "Swelling or Abscess"
+  ["there is active infection with swelling, we will see you promptly.", `there is active infection with swelling, we will see you promptly. ${EMERGENCY}`],
+  ["This needs prompt attention. Antibiotics may settle", `This needs prompt attention. ${EMERGENCY} Antibiotics may settle`],
+  // Root canals: "Swelling or a Recurring Bump on the Gum"
+  ["This needs prompt attention rather than watchful waiting.", `This needs prompt attention rather than watchful waiting. ${EMERGENCY}`],
+  // Wisdom teeth: "Pain, Swelling or a Bad Taste at the Back"
+  ["These are the everyday symptoms patients notice before anything more serious develops.", EMERGENCY],
+];
+
+/** Anything read from Sanity, with the words above in place. */
+export function withEmergencyWords<T>(value: T): T {
+  if (typeof value === "string") {
+    if (/emergency room/i.test(value)) return value;
+    return EMERGENCY_WORDS.reduce((text, [old, now]) => text.replace(old, now), value as string) as T;
+  }
+  if (Array.isArray(value)) return value.map(withEmergencyWords) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withEmergencyWords(v)])) as T;
+  return value;
+}

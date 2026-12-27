@@ -3278,7 +3278,7 @@ export const fallbackServices: Service[] = [
           {
             title: "Emergency Tooth Extractions",
             body: [
-              "Where a tooth is causing severe pain or there is active infection with swelling, we will see you promptly. In some cases the right immediate step is draining and settling the infection first, then removing the tooth once the tissue is calmer, and that decision is made on the day."
+              "Where a tooth is causing severe pain or there is active infection with swelling, we will see you promptly. If you have swelling spreading into your face or neck, a fever, or trouble swallowing or breathing, go to an emergency room or call 911. Do not wait for a routine dental call. In some cases the right immediate step is draining and settling the infection first, then removing the tooth once the tissue is calmer, and that decision is made on the day."
             ]
           },
           {
@@ -3296,7 +3296,7 @@ export const fallbackServices: Service[] = [
           {
             title: "Swelling or Abscess",
             body: [
-              "A tender swelling beside a tooth, or a bump on the gum that discharges and returns, indicates infection draining through the bone. This needs prompt attention. Antibiotics may settle the surrounding tissue temporarily but do not address the source."
+              "A tender swelling beside a tooth, or a bump on the gum that discharges and returns, indicates infection draining through the bone. This needs prompt attention. If you have swelling spreading into your face or neck, a fever, or trouble swallowing or breathing, go to an emergency room or call 911. Do not wait for a routine dental call. Antibiotics may settle the surrounding tissue temporarily but do not address the source."
             ]
           },
           {
@@ -3663,7 +3663,7 @@ export const fallbackServices: Service[] = [
           {
             title: "Swelling or a Recurring Bump on the Gum",
             body: [
-              "A tender swelling beside a tooth, or a small bump that discharges and returns, usually indicates an abscess draining through the bone. This needs prompt attention rather than watchful waiting."
+              "A tender swelling beside a tooth, or a small bump that discharges and returns, usually indicates an abscess draining through the bone. This needs prompt attention rather than watchful waiting. If you have swelling spreading into your face or neck, a fever, or trouble swallowing or breathing, go to an emergency room or call 911. Do not wait for a routine dental call."
             ]
           },
           {
@@ -3886,7 +3886,7 @@ export const fallbackServices: Service[] = [
           {
             title: "Pain, Swelling or a Bad Taste at the Back",
             body: [
-              "Recurring soreness behind the last molar, swelling in the cheek or jaw, or a persistent bad taste from that area all warrant an examination. These are the everyday symptoms patients notice before anything more serious develops."
+              "Recurring soreness behind the last molar, swelling in the cheek or jaw, or a persistent bad taste from that area all warrant an examination. If you have swelling spreading into your face or neck, a fever, or trouble swallowing or breathing, go to an emergency room or call 911. Do not wait for a routine dental call."
             ]
           },
           {
