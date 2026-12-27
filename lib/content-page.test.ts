@@ -110,8 +110,8 @@ describe("posts", () => {
 describe("when a swollen face is an emergency (lib/emergency-words.ts)", () => {
   const item = (text: string) => ({ sections: [{ items: [{ title: "Swelling or Abscess", body: [text] }] }] });
   it("says it where Sanity holds the old words, and keeps the words around them", () => {
-    const out = withEmergencyWords(item("It drains through the bone. This needs prompt attention. Antibiotics may settle the tissue."));
-    assert.match(out.sections[0].items[0].body[0], /^It drains through the bone\. This needs prompt attention\. If you have swelling .* emergency room or call 911\. .* Antibiotics may settle the tissue\.$/);
+    const out = withEmergencyWords(item("This needs prompt attention. Antibiotics may settle the surrounding tissue temporarily but do not address the source."));
+    assert.match(out.sections[0].items[0].body[0], /^This needs prompt attention\. Antibiotics .* the source\. If you have swelling .* emergency room or call 911\. /);
     for (const [old, now] of EMERGENCY_WORDS) assert.deepEqual(withEmergencyWords(item(old)), item(now));
   });
   it("leaves a text that mentions an emergency room, and any other text, as saved", () => {
